@@ -1,0 +1,2 @@
+model,n,n_hate,hate_precision,hate_recall,hate_f1,macro_f1,flag_rate,hate_pr_auc,hate_f1_ci,hate_f1_x,hate_f1_facebook
+tfidf_3class,163,90,0.859,0.744,0.798,0.533,0.479,0.881,"[0.73, 0.86]",0.863,0.364
