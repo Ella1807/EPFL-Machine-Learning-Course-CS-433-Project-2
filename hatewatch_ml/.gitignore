@@ -1,0 +1,10 @@
+# restricted data: real posts, possibly with names - never push
+data/
+annotation/
+results/errors_*.csv
+preds/
+# large / generated
+checkpoints/
+models/
+__pycache__/
+*.zip

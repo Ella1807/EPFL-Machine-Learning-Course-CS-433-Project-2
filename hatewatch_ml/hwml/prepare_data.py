@@ -1,29 +1,19 @@
-"""Step 1 - merge the data sources, clean, and fix the train/test split.
+"""Step 1 - merge every data source, clean the text, mark unusable / duplicate rows.
 
     python -m hwml.prepare_data data/raw/HateWatch_Facebook_X_annotations.xlsx \
-        --review400 data/raw/HateWatch_5classes_400.xlsx --review200 data/raw/HateWatch_5classes_200.xlsx
+        --review400 data/raw/HateWatch_5classes_400.xlsx --review200 data/raw/HateWatch_5classes_200.xlsx \
+        --enriched data/raw/HateWatch_400_hate_enriched_review.xlsx
 
-Sources:
-  * the first annotation workbook (767 rows, old AI labels)
-  * the teammate's 5-class review files: 400 rows (358 already in the workbook + 42 new
-    Facebook posts) with NEWER AI labels; the 200 file is a subset of the 400.
+Sources (column `source`):
+  workbook   the first annotation workbook (767 rows, old AI labels)
+  review400  the 5-class review: 42 new Facebook posts + newer AI labels for 358 workbook rows
+  enriched   the enriched 400 across 5 searched groups (comments come with their parent post).
+             Human labels for it come later, from merge_gold.
 
-Label used for each row ("ai_5class"): the teammate's 5-class label if the row is in the 400
-file, otherwise the old AI label mapped to the same 5 categories. Human labels, once they
-exist, override both (see common.train_labels / merge_gold).
-
-Split (column `split`):
-    test     -> the 200 review rows: the human-labelled evaluation set
-    train    -> everything else that is usable
-    excluded -> unusable text, or a duplicate of another row
-
-Column `review`: "test" (the 200), "extra" (the other 200 of the 400), or "" - this decides
-which rows go in the annotation sheets.
-
-Leakage rule: identical / near-identical texts are never split across train and test (the
-copy outside test is excluded). Other comments from the same Facebook thread MAY be in
-training: every thread has comments in the 200, so excluding whole threads would cost
-~124 training rows. This is a small, known optimism in the Facebook-comment scores.
+`ai_5class` = best AI label available (enriched AI label > 5-class review > old AI label).
+`split`:  pool     -> usable; cross-validation decides train/test per fold (see hwml/cv.py)
+          excluded -> unusable text, or a duplicate of another row (the enriched copy is kept)
+`group`:  post id - a post and its comments always stay on the same side of a split.
 """
 from __future__ import annotations
 
@@ -53,14 +43,26 @@ def group_id(row) -> str:
     return "row:" + row.sample_id
 
 
-def main(xlsx: str, review400: str, review200: str) -> pd.DataFrame:
+def load_enriched(path: str) -> pd.DataFrame:
+    e = pd.read_excel(path, sheet_name="Annotation", dtype={"sample_id": str, "post_id": str, "comment_id": str})
+    e = e.rename(columns={"text_to_label": "text", "parent_post_context": "context_post", "message_date": "date"})
+    e["ai_5class"] = e["ai_label"].str.lower() if "ai_label" in e else np.nan
+    e["ai_source"] = np.where(e.ai_5class.notna(), "enriched (AI)", "none (lexical candidate)")
+    e["annotation_method"] = "enriched 400"
+    e["source"] = "enriched"
+    return e
+
+
+def main(xlsx: str, review400: str, review200: str, enriched: str | None = None) -> pd.DataFrame:
     base = pd.read_excel(xlsx, sheet_name="Annotations", dtype={"sample_id": str})
     rev = load_review(review400, review200)
+    base["source"] = "workbook"
 
     base["ai_5class"] = base.apply(old_ai_to_five, axis=1)
     base["ai_source"] = "old AI (workbook)"
     new_rows = rev[~rev.sample_id.isin(base.sample_id)].copy()
     new_rows["annotation_method"] = "5-class review (new rows)"
+    new_rows["source"] = "review400"
     df = pd.concat([base, new_rows[[c for c in new_rows.columns if c in base.columns or c == "sample_id"]]],
                    ignore_index=True)
 
@@ -69,6 +71,15 @@ def main(xlsx: str, review400: str, review200: str) -> pd.DataFrame:
     df.loc[in_rev, "ai_5class"] = df.loc[in_rev, "sample_id"].map(r.ai_label_5class).str.lower()
     df.loc[in_rev, "ai_source"] = "5-class review (teammate)"
     df["review"] = df.sample_id.map(r.review).fillna("")
+    n_enriched = 0
+    if enriched:
+        e = load_enriched(enriched)
+        clash = set(e.sample_id) & set(df.sample_id)
+        if clash:
+            raise SystemExit(f"{len(clash)} enriched sample_ids already exist in the workbook")
+        df = pd.concat([e[[c for c in e.columns if c in df.columns or c == "searched_group"]], df],
+                       ignore_index=True)   # enriched first -> kept when deduplicating
+        n_enriched = len(e)
     df["ai_binary"] = df.ai_5class.map(lambda v: five_to(v, "binary"))
     df["ai_3class"] = df.ai_5class.map(lambda v: five_to(v, "3class"))
 
@@ -77,35 +88,29 @@ def main(xlsx: str, review400: str, review200: str) -> pd.DataFrame:
     df["group"] = df.apply(group_id, axis=1)
     df["dkey"] = df.clean_text.map(dedupe_key)
 
-    df["split"] = np.where(df.review == "test", "test", "train")
+    df["split"] = "pool"
     unusable = (df.text_usable == "No") | (df.clean_text.str.len() < 3)
-    df.loc[unusable & (df.split == "train"), "split"] = "excluded"
-    # duplicates: keep one copy, preferring the test copy; drop copies of test texts from train
-    df["_order"] = np.where(df.split == "test", 0, 1)
-    df = df.sort_values(["_order"], kind="stable")
+    df.loc[unusable, "split"] = "excluded"
+    # duplicates: keep the first copy (enriched rows come first, so the human-labelled copy survives)
     dup = df.duplicated("dkey") & (df.dkey != "")
-    test_keys = set(df.loc[df.split == "test", "dkey"]) - {""}
-    df.loc[dup & (df.split == "train"), "split"] = "excluded"
-    df.loc[(df.split == "train") & df.dkey.isin(test_keys), "split"] = "excluded"
-    df = df.sort_index()
-    n_dup_test = int((dup & (df.split == "test")).sum())
+    df.loc[dup & (df.split == "pool"), "split"] = "excluded"
 
-    keep = ["sample_id", "platform", "text_type", "post_id", "comment_id", "date", "group", "split", "review",
+    if "searched_group" not in df:
+        df["searched_group"] = np.nan
+    keep = ["sample_id", "source", "platform", "searched_group", "text_type", "post_id", "comment_id", "date",
+            "group", "dkey", "split", "review",
             "text", "context_post", "clean_text", "clean_context", "ai_5class", "ai_binary", "ai_3class",
             "ai_source", "target_group", "annotation_method", "text_usable"]
     PROCESSED.mkdir(parents=True, exist_ok=True)
     df[keep].to_csv(DATASET_CSV, index=False)
 
-    print(f"{len(base)} workbook rows + {len(new_rows)} new review rows = {len(df)} -> {DATASET_CSV.name}")
+    print(f"{len(base)} workbook + {len(new_rows)} review-400 + {n_enriched} enriched = {len(df)} rows "
+          f"-> {DATASET_CSV.name}")
     print("split:", df.split.value_counts().to_dict())
-    if n_dup_test:
-        print(f"  note: {n_dup_test} test rows are duplicates of other test rows")
-    for s in ("train", "test"):
-        d = df[df.split == s]
-        print(f"{s:5s} AI labels (5 cat.): {d.ai_5class.value_counts().to_dict()}")
-    tr = df[df.split == "train"]
-    print(f"train usable: binary {int(tr.ai_binary.notna().sum())} rows ({int((tr.ai_binary == 1).sum())} hate), "
-          f"3class {int(tr.ai_3class.notna().sum())} rows")
+    print(pd.crosstab(df.source, df.split).to_string())
+    pool = df[df.split == "pool"]
+    print(f"pool with an AI label: binary {int(pool.ai_binary.notna().sum())} rows "
+          f"({int((pool.ai_binary == 1).sum())} hate)")
     return df
 
 
@@ -114,5 +119,6 @@ if __name__ == "__main__":
     ap.add_argument("xlsx")
     ap.add_argument("--review400", required=True)
     ap.add_argument("--review200", required=True)
+    ap.add_argument("--enriched", help="the enriched-400 REVIEW workbook (has the AI labels)")
     a = ap.parse_args()
-    main(a.xlsx, a.review400, a.review200)
+    main(a.xlsx, a.review400, a.review200, a.enriched)

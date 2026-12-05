@@ -7,7 +7,7 @@
 Prints the model's own label names first: CHECK THEM against the model card.
 If a model only exposes LABEL_0/LABEL_1..., the mapping below is an assumption.
 
-Writes preds/<name>_binary.csv (and both 'strict' and 'broad' variants for 3-label models).
+Scores every human-labelled message. Writes preds/<name>_binary.csv (and both 'strict' and 'broad' variants for 3-label models).
 """
 from __future__ import annotations
 
@@ -15,10 +15,11 @@ import argparse
 
 import numpy as np
 import torch
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
+from transformers import AutoTokenizer
 
-from .baselines import save
-from .common import load_dataset
+from .baselines import fold_frame, save
+from .cv import test_rows
+from .common import load_classifier, load_dataset
 
 KNOWN = {
     # name: (hf id, {variant: positive label keywords})
@@ -33,11 +34,11 @@ KNOWN = {
 def run(hf_id: str, variants: dict, name: str, max_len: int, batch: int):
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     tok = AutoTokenizer.from_pretrained(hf_id)
-    model = AutoModelForSequenceClassification.from_pretrained(hf_id).to(dev).eval()
+    model = load_classifier(hf_id).to(dev).eval()
     id2label = {int(k): str(v).lower() for k, v in model.config.id2label.items()}
     print(f"{hf_id} labels: {id2label}   <- verify against the model card")
 
-    te = load_dataset().query("split == 'test'")
+    te = test_rows(load_dataset(), "binary")  # every human-labelled message (no training, so no folds)
     texts = te.clean_text.fillna("").tolist()
     probs = []
     for i in range(0, len(texts), batch):
@@ -52,7 +53,7 @@ def run(hf_id: str, variants: dict, name: str, max_len: int, batch: int):
         p = probs[:, pos].sum(1)
         is_pos_top = np.isin(probs.argmax(1), pos)
         print(f"  {variant or 'default'}: positive labels = {[id2label[i] for i in pos]}")
-        save(f"{name}{'_' + variant if variant else ''}_binary", te, is_pos_top, p)
+        save(f"{name}{'_' + variant if variant else ''}_binary", [fold_frame(te, is_pos_top, p, -1)], "binary")
 
 
 if __name__ == "__main__":

@@ -92,26 +92,6 @@ def five_to(label, scheme: str):
     return _FIVE_TO[scheme].get(str(label).strip().lower(), np.nan)
 
 
-def train_labels(df: pd.DataFrame, scheme: str) -> pd.DataFrame:
-    """Training rows with a usable label in column `y`.
-
-    Human labels (gold.csv) win over AI labels wherever they exist - the rows of the
-    400 review sheet that are not in the test set become human-labelled training data.
-    """
-    tr = df[df.split == "train"].copy()
-    tr["y"] = tr[f"ai_{scheme}"]
-    tr["label_source"] = "ai"
-    if GOLD_CSV.exists():
-        gold = pd.read_csv(GOLD_CSV, dtype={"sample_id": str}).set_index("sample_id")[f"label_{scheme}"]
-        g = tr.sample_id.map(gold)
-        has = tr.sample_id.isin(gold.index)
-        tr.loc[has, "y"] = g[has]          # human "unsure" overrides AI too (-> dropped)
-        tr.loc[has, "label_source"] = "human"
-    tr = tr[tr.y.notna()].copy()
-    tr["y"] = tr.y.astype(int)
-    return tr
-
-
 # Human annotation sheet values -> labels
 HUMAN_CLASS = {
     "hate": "hate",
@@ -132,27 +112,25 @@ def load_dataset() -> pd.DataFrame:
     return pd.read_csv(DATASET_CSV, dtype={"sample_id": str})
 
 
-def test_labels(df: pd.DataFrame, scheme: str, source: str = "auto") -> tuple[pd.Series, str]:
-    """Labels for the test rows.
-
-    source = "gold": human labels from data/processed/gold.csv
-    source = "ai"  : provisional AI labels
-    source = "auto": gold if gold.csv exists, else AI
-    """
-    test = df[df.split == "test"].set_index("sample_id")
-    if source == "auto":
-        source = "gold" if GOLD_CSV.exists() else "ai"
-    if source == "gold":
-        gold = pd.read_csv(GOLD_CSV, dtype={"sample_id": str}).set_index("sample_id")
-        y = gold[f"label_{scheme}"].reindex(test.index)
-    else:
-        y = test[f"ai_{scheme}"]
-    return y.dropna().astype(int), source
-
-
 def model_input(df: pd.DataFrame, use_context: bool) -> tuple[list[str], list[str] | None]:
     text = df["clean_text"].fillna("").tolist()
     if not use_context:
         return text, None
     ctx = df["clean_context"].fillna("").tolist()
     return text, ctx
+
+
+def load_classifier(hf_id: str, **kw):
+    """Load a sequence classifier; falls back to BERT when a checkpoint's config.json has
+    no `model_type` (e.g. amitca71/marbertv2-levantine-incitement-detector).
+    MARBERT and its fine-tuned versions are standard BERT-base models."""
+    from transformers import AutoModelForSequenceClassification, BertConfig, BertForSequenceClassification
+    try:
+        return AutoModelForSequenceClassification.from_pretrained(hf_id, **kw)
+    except ValueError as e:
+        if "model_type" not in str(e):
+            raise
+        print(f"  {hf_id}: config has no model_type -> loading as BERT")
+        cfg_kw = {k: kw.pop(k) for k in ("num_labels", "id2label", "label2id") if k in kw}
+        config = BertConfig.from_pretrained(hf_id, **cfg_kw)
+        return BertForSequenceClassification.from_pretrained(hf_id, config=config, **kw)

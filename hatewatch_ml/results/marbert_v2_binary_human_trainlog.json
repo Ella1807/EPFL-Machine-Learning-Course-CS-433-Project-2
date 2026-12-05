@@ -1,0 +1,129 @@
+{
+  "model": "UBC-NLP/MARBERTv2",
+  "args": {
+    "init": "marbert",
+    "tag": "v2",
+    "scheme": "binary",
+    "context": false,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "epochs": 6,
+    "lr": 2e-05,
+    "batch": 16,
+    "max_len": 128,
+    "tune_threshold": true,
+    "train_source": "human",
+    "folds": null,
+    "save_model": false
+  },
+  "runs": [
+    {
+      "fold": 0,
+      "seed": 1,
+      "val_macro_f1": 0.6039,
+      "threshold": 0.44999999999999996,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 0,
+      "seed": 2,
+      "val_macro_f1": 0.5735,
+      "threshold": 0.44999999999999996,
+      "epochs_run": 5.0
+    },
+    {
+      "fold": 0,
+      "seed": 3,
+      "val_macro_f1": 0.4816,
+      "threshold": 0.475,
+      "epochs_run": 3.0
+    },
+    {
+      "fold": 1,
+      "seed": 1,
+      "val_macro_f1": 0.5714,
+      "threshold": 0.475,
+      "epochs_run": 4.0
+    },
+    {
+      "fold": 1,
+      "seed": 2,
+      "val_macro_f1": 0.6029,
+      "threshold": 0.32499999999999996,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 1,
+      "seed": 3,
+      "val_macro_f1": 0.6932,
+      "threshold": 0.49999999999999994,
+      "epochs_run": 4.0
+    },
+    {
+      "fold": 2,
+      "seed": 1,
+      "val_macro_f1": 0.5906,
+      "threshold": 0.42499999999999993,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 2,
+      "seed": 2,
+      "val_macro_f1": 0.5906,
+      "threshold": 0.37499999999999994,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 2,
+      "seed": 3,
+      "val_macro_f1": 0.5204,
+      "threshold": 0.42499999999999993,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 3,
+      "seed": 1,
+      "val_macro_f1": 0.7118,
+      "threshold": 0.475,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 3,
+      "seed": 2,
+      "val_macro_f1": 0.5486,
+      "threshold": 0.42499999999999993,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 3,
+      "seed": 3,
+      "val_macro_f1": 0.641,
+      "threshold": 0.49999999999999994,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 4,
+      "seed": 1,
+      "val_macro_f1": 0.7229,
+      "threshold": 0.44999999999999996,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 4,
+      "seed": 2,
+      "val_macro_f1": 0.6559,
+      "threshold": 0.5499999999999999,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 4,
+      "seed": 3,
+      "val_macro_f1": 0.625,
+      "threshold": 0.475,
+      "epochs_run": 4.0
+    }
+  ]
+}

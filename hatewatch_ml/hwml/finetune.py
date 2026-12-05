@@ -1,29 +1,35 @@
-"""Step 5 - fine-tune MARBERTv2 (or any BERT-style checkpoint). Run on a GPU (Colab T4 is enough).
+"""Step 5 - fine-tune MARBERTv2 (or any BERT-style checkpoint). Run on a GPU (gnoto / Kuma).
 
-    python -m hwml.finetune                                   # MARBERTv2, binary, 3 seeds
+    python -m hwml.finetune                                   # MARBERTv2, binary, 3 seeds x 5 folds
+    python -m hwml.finetune --train-source human --tag v2     # ablation: human labels only
     python -m hwml.finetune --init levantine --tag lev        # start from the Levantine incitement model
     python -m hwml.finetune --scheme 3class --context         # 3 classes, parent post as 2nd segment
 
-Training data = train split: human labels where they exist (gold.csv), AI labels elsewhere. 15% of training *groups* are held out
-as validation for early stopping and (binary) threshold choice. The test split is never seen.
+5-fold cross-validation (hwml/cv.py): each fold tests on one fifth of the human-labelled messages and
+trains on everything else (human labels where they exist, AI labels elsewhere; --train-source to
+restrict). Inside the training rows, a validation part (human-labelled posts when possible) is used for
+early stopping and the threshold. The tested fold is never seen during training.
 
-Writes preds/marbert_<tag>_<scheme>_s<seed>.csv per seed and ..._mean.csv (average of seeds).
+Writes preds/marbert_<tag>_<scheme>[_ctx][_source]_s<seed>.csv per seed (out-of-fold predictions for
+every human-labelled message) and ..._mean.csv (average of the seeds).
 """
 from __future__ import annotations
 
 import argparse
 import json
+import shutil
 
 import numpy as np
 import pandas as pd
 import torch
 from sklearn.metrics import f1_score
 from sklearn.model_selection import GroupShuffleSplit
-from transformers import (AutoModelForSequenceClassification, AutoTokenizer, EarlyStoppingCallback,
+from transformers import (AutoTokenizer, EarlyStoppingCallback,
                           Trainer, TrainingArguments, set_seed)
 
-from .baselines import save
-from .common import RESULTS, ROOT, SCHEMES, load_dataset, model_input, train_labels
+from .baselines import fold_frame, save
+from .cv import TRAIN_SOURCES, folds
+from .common import RESULTS, ROOT, SCHEMES, load_classifier, load_dataset, model_input
 
 INITS = {
     "marbert": "UBC-NLP/MARBERTv2",
@@ -80,80 +86,104 @@ def best_threshold(y, p):
     return float(grid[int(np.argmax(f))])
 
 
+def split_validation(tr: pd.DataFrame, train_source: str):
+    """Validation rows for early stopping + threshold: 20% of the HUMAN-labelled training posts when
+    there are enough (closest to the test labels), otherwise 15% of all training posts."""
+    human = tr[tr.label_source == "human"]
+    if train_source != "ai" and len(human) >= 40:
+        gss = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=0)
+        _, va_idx = next(gss.split(human, groups=human.group))
+        va = human.iloc[va_idx]
+    else:
+        gss = GroupShuffleSplit(n_splits=1, test_size=0.15, random_state=0)
+        _, va_idx = next(gss.split(tr, groups=tr.group))
+        va = tr.iloc[va_idx]
+    return tr[~tr.index.isin(va.index)], va
+
+
 def main(a):
     ds = load_dataset()
-    pool = train_labels(ds, a.scheme).reset_index(drop=True)
-    test = ds[ds.split == "test"].reset_index(drop=True)
     n_labels = len(SCHEMES[a.scheme])
     hf_id = INITS.get(a.init, a.init)
-
-    gss = GroupShuffleSplit(n_splits=1, test_size=0.15, random_state=0)
-    tr_idx, va_idx = next(gss.split(pool, groups=pool.group))
-    tr, va = pool.iloc[tr_idx], pool.iloc[va_idx]
-    y_tr, y_va = tr.y.values, va.y.values
-    print(f"{hf_id} | scheme={a.scheme} context={a.context} | train {len(tr)} "
-          f"{np.bincount(y_tr, minlength=n_labels)} | val {len(va)} {np.bincount(y_va, minlength=n_labels)} "
-          f"| test {len(test)}")
-
-    counts = np.bincount(y_tr, minlength=n_labels).astype(float)
-    cw = torch.tensor(len(y_tr) / (n_labels * np.maximum(counts, 1)), dtype=torch.float)
     tok = AutoTokenizer.from_pretrained(hf_id)
+    suffix = "" if a.train_source == "all" else f"_{a.train_source}"
+    tag = f"marbert_{a.tag}_{a.scheme}{'_ctx' if a.context else ''}{suffix}"
 
     def enc(df, y):
         t, c = model_input(df, a.context)
         return Enc(tok, t, c, y, a.max_len)
 
-    d_tr, d_va, d_te = enc(tr, y_tr), enc(va, y_va), enc(test, None)
-    tag = f"marbert_{a.tag}_{a.scheme}{'_ctx' if a.context else ''}"
-    all_probs, log = [], []
-    for seed in a.seeds:
-        set_seed(seed)
-        model = AutoModelForSequenceClassification.from_pretrained(
-            hf_id, num_labels=n_labels, ignore_mismatched_sizes=True,
-            id2label=dict(enumerate(SCHEMES[a.scheme])), label2id={l: i for i, l in enumerate(SCHEMES[a.scheme])})
-        out_dir = ROOT / "checkpoints" / f"{tag}_s{seed}"
-        args = TrainingArguments(
-            output_dir=str(out_dir), learning_rate=a.lr, num_train_epochs=a.epochs,
-            per_device_train_batch_size=a.batch, per_device_eval_batch_size=64,
-            warmup_steps=int(0.1 * a.epochs * -(-len(d_tr) // a.batch)),  # 10% warmup (works on v4 and v5)
-            weight_decay=0.01, eval_strategy="epoch", save_strategy="epoch", save_total_limit=1,
-            load_best_model_at_end=True, metric_for_best_model="macro_f1", greater_is_better=True,
-            logging_steps=20, report_to=[], seed=seed, fp16=torch.cuda.is_available(),
-        )
-        trainer = WeightedTrainer(
-            model=model, args=args, train_dataset=d_tr, eval_dataset=d_va, processing_class=tok,
-            compute_metrics=macro_f1, class_weights=cw,
-            callbacks=[EarlyStoppingCallback(early_stopping_patience=2)])
-        trainer.train()
+    per_seed = {s: [] for s in a.seeds}   # seed -> list of per-fold prediction frames
+    per_fold_probs, log = [], []
+    for fold, tr_all, te in folds(ds, a.scheme, a.train_source):
+        if a.folds is not None and fold not in a.folds:
+            continue
+        tr, va = split_validation(tr_all, a.train_source)
+        y_tr, y_va = tr.y.values, va.y.values
+        print(f"\n=== fold {fold} | {hf_id} | scheme={a.scheme} train_source={a.train_source} context={a.context}"
+              f" | train {len(tr)} {np.bincount(y_tr, minlength=n_labels)} | val {len(va)} "
+              f"{np.bincount(y_va, minlength=n_labels)} | test {len(te)}")
+        counts = np.bincount(y_tr, minlength=n_labels).astype(float)
+        cw = torch.tensor(len(y_tr) / (n_labels * np.maximum(counts, 1)), dtype=torch.float)
+        d_tr, d_va, d_te = enc(tr, y_tr), enc(va, y_va), enc(te, None)
 
-        p_va = softmax(trainer.predict(d_va).predictions)
-        p_te = softmax(trainer.predict(d_te).predictions)
-        if a.scheme == "binary":
-            thr = best_threshold(y_va, p_va[:, 1]) if a.tune_threshold else 0.5
-            pred = (p_te[:, 1] >= thr).astype(int)
-        else:
-            thr, pred = None, p_te.argmax(1)
-        val_f1 = f1_score(y_va, p_va.argmax(1), average="macro", zero_division=0)
-        log.append({"seed": seed, "val_macro_f1": round(val_f1, 4), "threshold": thr})
-        print(f"seed {seed}: val macro-F1 {val_f1:.3f}, threshold {thr}")
-        save(f"{tag}_s{seed}", test, pred, p_te[:, -1], a.scheme)
-        all_probs.append((p_te, thr))
-        if a.save_model:
-            trainer.save_model(str(ROOT / "models" / f"{tag}_s{seed}"))
-        if not a.keep_checkpoints:
-            import shutil
+        fold_probs = []
+        for seed in a.seeds:
+            set_seed(seed)
+            model = load_classifier(
+                hf_id, num_labels=n_labels, ignore_mismatched_sizes=True,
+                id2label=dict(enumerate(SCHEMES[a.scheme])), label2id={l: i for i, l in enumerate(SCHEMES[a.scheme])})
+            out_dir = ROOT / "checkpoints" / f"{tag}_f{fold}_s{seed}"
+            args = TrainingArguments(
+                output_dir=str(out_dir), learning_rate=a.lr, num_train_epochs=a.epochs,
+                per_device_train_batch_size=a.batch, per_device_eval_batch_size=64,
+                warmup_steps=int(0.1 * a.epochs * -(-len(d_tr) // a.batch)),  # 10% warmup
+                weight_decay=0.01, eval_strategy="epoch", save_strategy="epoch", save_total_limit=1,
+                load_best_model_at_end=True, metric_for_best_model="macro_f1", greater_is_better=True,
+                logging_steps=50, report_to=[], seed=seed, fp16=torch.cuda.is_available(),
+                disable_tqdm=True,
+            )
+            trainer = WeightedTrainer(
+                model=model, args=args, train_dataset=d_tr, eval_dataset=d_va, processing_class=tok,
+                compute_metrics=macro_f1, class_weights=cw,
+                callbacks=[EarlyStoppingCallback(early_stopping_patience=2)])
+            trainer.train()
+
+            p_va = softmax(trainer.predict(d_va).predictions)
+            p_te = softmax(trainer.predict(d_te).predictions)
+            if a.scheme == "binary":
+                thr = best_threshold(y_va, p_va[:, 1]) if a.tune_threshold else 0.5
+                pred = (p_te[:, 1] >= thr).astype(int)
+            else:
+                thr, pred = None, p_te.argmax(1)
+            val_f1 = f1_score(y_va, p_va.argmax(1), average="macro", zero_division=0)
+            log.append({"fold": fold, "seed": seed, "val_macro_f1": round(val_f1, 4), "threshold": thr,
+                        "epochs_run": round(trainer.state.epoch, 1)})
+            print(f"fold {fold} seed {seed}: val macro-F1 {val_f1:.3f}, threshold {thr}, "
+                  f"epochs {trainer.state.epoch:.0f}")
+            per_seed[seed].append(fold_frame(te, pred, p_te[:, -1], fold))
+            fold_probs.append((p_te, thr))
+            if a.save_model:
+                trainer.save_model(str(ROOT / "models" / f"{tag}_f{fold}_s{seed}"))
             shutil.rmtree(out_dir, ignore_errors=True)
+            del model, trainer
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
 
-    # seed-averaged model: usually more stable than any single seed on small data
-    p_mean = np.mean([p for p, _ in all_probs], axis=0)
-    if a.scheme == "binary":
-        thr = float(np.mean([t for _, t in all_probs]))
-        pred = (p_mean[:, 1] >= thr).astype(int)
-    else:
-        pred = p_mean.argmax(1)
-    save(f"{tag}_mean", test, pred, p_mean[:, -1], a.scheme)
+        # seed-averaged prediction for this fold: usually more stable than any single seed
+        p_mean = np.mean([p for p, _ in fold_probs], axis=0)
+        if a.scheme == "binary":
+            thr = float(np.mean([t for _, t in fold_probs]))
+            pred = (p_mean[:, 1] >= thr).astype(int)
+        else:
+            pred = p_mean.argmax(1)
+        per_fold_probs.append(fold_frame(te, pred, p_mean[:, -1], fold))
+
+    for seed, rows in per_seed.items():
+        save(f"{tag}_s{seed}", rows, a.scheme)
+    save(f"{tag}_mean", per_fold_probs, a.scheme)
     RESULTS.mkdir(exist_ok=True)
-    (RESULTS / f"{tag}_trainlog.json").write_text(json.dumps({"model": hf_id, "args": vars(a), "seeds": log}, indent=2))
+    (RESULTS / f"{tag}_trainlog.json").write_text(json.dumps({"model": hf_id, "args": vars(a), "runs": log}, indent=2))
 
 
 if __name__ == "__main__":
@@ -168,6 +198,8 @@ if __name__ == "__main__":
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--max-len", type=int, default=128)
     ap.add_argument("--no-threshold", dest="tune_threshold", action="store_false")
+    ap.add_argument("--train-source", default="all", choices=TRAIN_SOURCES,
+                    help="all = human + AI labels; human / ai / enriched = ablations (see hwml/cv.py)")
+    ap.add_argument("--folds", type=int, nargs="+", help="run only these folds (default: all 5)")
     ap.add_argument("--save-model", action="store_true")
-    ap.add_argument("--keep-checkpoints", action="store_true")
     main(ap.parse_args())

@@ -6,7 +6,7 @@
 #   python -m venv ~/venvs/hatewatch && source ~/venvs/hatewatch/bin/activate
 #   pip install -r requirements.txt
 #   python -c "from transformers import AutoTokenizer as T, AutoModelForSequenceClassification as M
-#   for m in ['UBC-NLP/MARBERTv2','youssefreda9/HAYAA','amitca71/marbertv2-levantine-incitement-detector']:
+#   for m in ['UBC-NLP/MARBERTv2','youssefreda9/HAYAA']:
 #       T.from_pretrained(m); M.from_pretrained(m)"          # pre-downloads the models
 #
 # PRIVACY: keep this folder in your HOME, not in /work/cs-433 - that space is shared with
@@ -17,7 +17,7 @@
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
-#SBATCH --time=02:00:00
+#SBATCH --time=03:00:00
 #SBATCH --output=logs/%x_%j.out
 # #SBATCH --account=XXX           # only if you have several accounts
 
@@ -28,14 +28,19 @@ source ~/venvs/hatewatch/bin/activate
 export HF_HUB_OFFLINE=1           # use the models downloaded during setup
 
 nvidia-smi -L
-python -m hwml.baselines tfidf
-python -m hwml.baselines tfidf --scheme 3class
-python -m hwml.zero_shot hayaa
-python -m hwml.zero_shot levantine
-python -m hwml.finetune
-python -m hwml.finetune --init levantine --tag lev
-python -m hwml.finetune --context --tag ctx
-python -m hwml.finetune --scheme 3class
-python -m hwml.evaluate
-python -m hwml.evaluate --scheme 3class
+PY=python
+$PY -m hwml.baselines majority
+$PY -m hwml.baselines tfidf
+$PY -m hwml.baselines tfidf --train-source human
+$PY -m hwml.baselines tfidf --train-source ai
+$PY -m hwml.baselines tfidf --train-source enriched
+$PY -m hwml.baselines tfidf --scheme 3class
+$PY -m hwml.zero_shot hayaa
+$PY -m hwml.finetune
+$PY -m hwml.finetune --train-source human
+$PY -m hwml.finetune --train-source enriched
+$PY -m hwml.finetune --train-source ai
+$PY -m hwml.finetune --context --tag ctx
+$PY -m hwml.evaluate
+$PY -m hwml.evaluate --scheme 3class
 echo "done - see results/report_binary.md"

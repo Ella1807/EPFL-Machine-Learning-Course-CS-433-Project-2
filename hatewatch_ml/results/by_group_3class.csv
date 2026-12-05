@@ -1,0 +1,23 @@
+model,by,group,n,n_hate,hate_precision,hate_recall,hate_f1,macro_f1,false_alarm_rate,flag_rate
+tfidf_3class,platform,x,100.0,38,0.619,0.342,0.441,0.387,0.129,0.21
+tfidf_3class,platform,facebook,77.0,22,0.727,0.364,0.485,0.586,0.055,0.143
+tfidf_3class,searched group,Druze,38.0,13,0.4,0.154,0.222,0.403,0.12,0.132
+tfidf_3class,searched group,Alawites,40.0,22,0.765,0.591,0.667,0.528,0.222,0.425
+tfidf_3class,searched group,Sunnis,32.0,14,0.625,0.357,0.455,0.461,0.167,0.25
+tfidf_3class,searched group,Bedouins / Tribes,32.0,7,1.0,0.143,0.25,0.463,0.0,0.031
+tfidf_3class,searched group,Kurds,35.0,4,0.0,0.0,0.0,0.444,0.032,0.029
+tfidf_3class,type,post,134.0,46,0.739,0.37,0.493,0.462,0.068,0.172
+tfidf_3class,type,comment,43.0,14,0.444,0.286,0.348,0.434,0.172,0.209
+tfidf_3class,target (hate rows),Bedouins / Tribes,,2,,0.0,,,,
+tfidf_3class,target (hate rows),Several groups,,15,,0.533,,,,
+tfidf_3class,target (hate rows),Sunnis,,10,,0.5,,,,
+tfidf_3class,target (hate rows),Druze,,11,,0.0,,,,
+tfidf_3class,target (hate rows),Alawites,,14,,0.5,,,,
+tfidf_3class,target (hate rows),Women,,2,,0.0,,,,
+tfidf_3class,target (hate rows),Kurds,,4,,0.25,,,,
+tfidf_3class,target (hate rows),Shia,,1,,0.0,,,,
+tfidf_3class,target (hate rows),Christians,,1,,0.0,,,,
+tfidf_3class,incitement (hate rows),1.0,,33,,0.364,,,,
+tfidf_3class,incitement (hate rows),0.0,,17,,0.353,,,,
+tfidf_3class,incitement (hate rows),2.0,,9,,0.333,,,,
+tfidf_3class,incitement (hate rows),3.0,,1,,0.0,,,,
