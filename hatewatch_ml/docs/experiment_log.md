@@ -89,5 +89,80 @@ MARBERT seed 1 confusion matrix: TN 52, FP 21, FN 10, TP 80. Chosen threshold 0.
 
 Pattern: the more AI-labelled (and Alawite-biased) data, the lower the recall. CIs overlap -> confirm with MARBERT.
 
+
+## Run 3 - 2026-12-05 - MARBERT + HAYAA, 5-fold CV on human labels (177 rows, 60 hate), gnoto
+
+MARBERTv2, 3 seeds x 5 folds per variant; `_mean` = seed-averaged probabilities.
+
+| model | precision | recall | hate-F1 | 95% CI | PR-AUC | false-alarm rate | flag rate |
+|---|---|---|---|---|---|---|---|
+| MARBERT, human + all AI labels | 0.678 | 0.667 | **0.672** | [0.57, 0.76] | 0.687 | 0.162 | 0.333 |
+| HAYAA (as-is) | 0.568 | 0.767 | 0.652 | [0.55, 0.74] | 0.705 | 0.299 | 0.458 |
+| MARBERT + parent post (--context) | 0.593 | 0.583 | 0.588 | [0.47, 0.68] | 0.712 | 0.205 | 0.333 |
+| MARBERT, human + enriched AI | 0.506 | 0.683 | 0.582 | [0.47, 0.67] | 0.651 | 0.342 | 0.458 |
+| MARBERT, human only | 0.422 | 0.767 | 0.544 | [0.45, 0.63] | 0.538 | 0.538 | 0.616 |
+| TF-IDF, human only | 0.625 | 0.417 | 0.500 | [0.37, 0.61] | 0.696 | 0.128 | 0.226 |
+| TF-IDF, human + all AI | 0.720 | 0.300 | 0.424 | [0.29, 0.54] | 0.659 | 0.060 | 0.141 |
+| MARBERT, AI only | 0.667 | 0.233 | 0.346 | [0.20, 0.47] | 0.568 | 0.060 | 0.119 |
+| TF-IDF, AI only | 0.846 | 0.183 | 0.301 | [0.16, 0.43] | 0.588 | 0.017 | 0.073 |
+| majority | 0 | 0 | 0 | - | 0.339 | 0 | 0 |
+
+Seed spread (hate-F1 mean +- std over 3 single-seed runs): all 0.663 +- 0.029; enriched 0.559 +- 0.018;
+human 0.526 +- 0.023; ai 0.411 +- 0.024; context 0.611 +- 0.039.
+
+**Findings**
+1. MARBERT (all labels) is the best F1 and clearly beats TF-IDF trained the same way (CIs don't overlap with
+   0.424). It ties with HAYAA used as-is, which flags far more (false-alarm 0.30 vs 0.16).
+2. "Do cheap AI labels help?" - opposite answers per model: TF-IDF does best on human labels only, MARBERT
+   does best with all AI labels added (0.67 vs 0.54 human-only). AI labels alone fail for both (recall
+   0.18-0.23). -> AI labels help MARBERT as extra volume but cannot replace human labels. Human-only MARBERT
+   (~142 rows/fold) over-flags (false-alarm 0.54): too little data. Dropping the Alawite-focused first
+   extraction did not help (0.58 < 0.67), also on non-Alawite groups. CIs overlap -> indicative.
+3. PR-AUC (threshold-free ranking) is similar for most models (0.65-0.71): much of the F1 gap is where the
+   threshold lands. Thresholds tuned per fold on ~30 validation rows vary 0.05-0.95 -> unstable.
+4. Context (parent post) hurt: 0.59 vs 0.67; on comments 0.41 vs 0.65 F1 (43 test comments). Likely
+   truncation: 128 tokens shared between comment and parent post.
+5. Per group (MARBERT all): hate-F1 Sunnis 0.81, Alawites 0.68, Druze 0.67, Kurds 0.44 (4 hate),
+   Bedouins 0.40 (7 hate). False-alarm rate Alawites 0.28, Sunnis 0.28, Druze 0.20, Kurds 0.10,
+   Bedouins 0.04 -> normal posts about Alawites/Sunnis are flagged ~7x more than about Bedouins (ethics).
+6. Incitement recall (MARBERT all): level 0 0.76, level 1 0.70, level 2 (exclusion) 0.44 (n=9).
+
+**Error analysis (MARBERT all, 39 errors: 19 false alarms, 20 missed)**
+- False alarms: insults aimed at individuals / politicians (offensive, not identity-based); posts that mention
+  or defend a community, report someone else's hate, or use a slur sarcastically (identity-term bias);
+  a few borderline gold labels (attacks on "Hijri's Druze militias" labelled not hate).
+- Missed: hate expressed through a political proxy (Hijri -> Druze, SDF/"Qasad" -> Kurds) or hashtags
+  ("Faz'at al-Asha'ir"); generalising claims without slurs ("Kurds are intruders"); one explicit
+  genocidal wish (HWE-216, nuclear bomb on Sunnis) missed by every model.
+
+## Annotation complete - 2026-12-06 - Marlene, 400/400
+
+- 101 hate · 50 offensive · 187 normal · 19 unsure · 43 not usable → 338 usable (101 hate).
+  Test set after deduplication: **336 messages, 99 hate** (one hate post appeared 3x; one copy kept).
+- She revised 10 of her first 217 labels (e.g. HWE-059, HWE-204, HWE-279 hate → normal; HWE-101 normal → hate):
+  ~5% self-disagreement on borderline cases.
+- Hate targets: several groups 30, Sunnis 21, Alawites 20, Druze 11, Kurds 8, Bedouins 4, Shia 3, Women 2.
+  Incitement: 0 = 29, 1 = 56, 2 = 15, 3 = 1.
+- AI vs human (212 comparable rows): agreement 92%, kappa 0.79; AI precision 0.87, recall 0.82.
+- Per fold now: train ~805 (≈270 human + 537 AI), test ~67 (≈20 hate).
+- `--train-source enriched` now equals `human` (all enriched rows are human-labelled) → dropped.
+- Run 3 MARBERT predictions are invalid for the new test set → rerun needed.
+
+## Run 4a - 2026-12-06 - TF-IDF baselines on 336 human labels
+
+| model | precision | recall | hate-F1 | 95% CI | PR-AUC | false-alarm |
+|---|---|---|---|---|---|---|
+| TF-IDF, human only | 0.652 | 0.434 | 0.521 | [0.42, 0.61] | 0.603 | 0.097 |
+| TF-IDF 3-class (as binary) | 0.630 | 0.343 | 0.444 | [0.35, 0.54] | 0.590 | 0.084 |
+| TF-IDF, human + AI | 0.652 | 0.303 | 0.414 | [0.31, 0.50] | 0.590 | 0.068 |
+| TF-IDF, AI only | 0.737 | 0.141 | 0.237 | [0.14, 0.34] | 0.552 | 0.021 |
+| majority | 0 | 0 | 0 | - | 0.295 | 0 |
+
+Same pattern as before for TF-IDF: human labels best, AI labels lower recall.
+
 ## Next
-- Run 3 (gnoto): HAYAA; MARBERT with --train-source all / human / enriched / ai; optional --context.
+- Run 4b (gnoto): MARBERT all / human / ai, HAYAA as-is, MARBERT initialised from HAYAA, context with --max-len 256.
+- Threshold: rerun MARBERT with --no-threshold (0.5) to check stability.
+- Context: retry with --max-len 256.
+- Second annotator on borderline cases (militia/political actor vs community) -> codebook rule.
+- Label the remaining 183 rows; learning curve.

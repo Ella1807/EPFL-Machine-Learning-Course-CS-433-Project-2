@@ -1,0 +1,129 @@
+{
+  "model": "youssefreda9/HAYAA",
+  "args": {
+    "init": "youssefreda9/HAYAA",
+    "tag": "hayaa_ft",
+    "scheme": "binary",
+    "context": false,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "epochs": 6,
+    "lr": 2e-05,
+    "batch": 16,
+    "max_len": 128,
+    "tune_threshold": true,
+    "train_source": "all",
+    "folds": null,
+    "save_model": false
+  },
+  "runs": [
+    {
+      "fold": 0,
+      "seed": 1,
+      "val_macro_f1": 0.8429,
+      "threshold": 0.05,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 0,
+      "seed": 2,
+      "val_macro_f1": 0.85,
+      "threshold": 0.39999999999999997,
+      "epochs_run": 4.0
+    },
+    {
+      "fold": 0,
+      "seed": 3,
+      "val_macro_f1": 0.85,
+      "threshold": 0.9,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 1,
+      "seed": 1,
+      "val_macro_f1": 0.8194,
+      "threshold": 0.22499999999999998,
+      "epochs_run": 3.0
+    },
+    {
+      "fold": 1,
+      "seed": 2,
+      "val_macro_f1": 0.8376,
+      "threshold": 0.27499999999999997,
+      "epochs_run": 3.0
+    },
+    {
+      "fold": 1,
+      "seed": 3,
+      "val_macro_f1": 0.778,
+      "threshold": 0.05,
+      "epochs_run": 5.0
+    },
+    {
+      "fold": 2,
+      "seed": 1,
+      "val_macro_f1": 0.8046,
+      "threshold": 0.75,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 2,
+      "seed": 2,
+      "val_macro_f1": 0.8143,
+      "threshold": 0.15,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 2,
+      "seed": 3,
+      "val_macro_f1": 0.7949,
+      "threshold": 0.44999999999999996,
+      "epochs_run": 4.0
+    },
+    {
+      "fold": 3,
+      "seed": 1,
+      "val_macro_f1": 0.8447,
+      "threshold": 0.49999999999999994,
+      "epochs_run": 4.0
+    },
+    {
+      "fold": 3,
+      "seed": 2,
+      "val_macro_f1": 0.8228,
+      "threshold": 0.525,
+      "epochs_run": 4.0
+    },
+    {
+      "fold": 3,
+      "seed": 3,
+      "val_macro_f1": 0.8172,
+      "threshold": 0.075,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 4,
+      "seed": 1,
+      "val_macro_f1": 0.7671,
+      "threshold": 0.725,
+      "epochs_run": 4.0
+    },
+    {
+      "fold": 4,
+      "seed": 2,
+      "val_macro_f1": 0.7602,
+      "threshold": 0.95,
+      "epochs_run": 5.0
+    },
+    {
+      "fold": 4,
+      "seed": 3,
+      "val_macro_f1": 0.7511,
+      "threshold": 0.65,
+      "epochs_run": 3.0
+    }
+  ]
+}

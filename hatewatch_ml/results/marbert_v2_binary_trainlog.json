@@ -23,106 +23,106 @@
     {
       "fold": 0,
       "seed": 1,
-      "val_macro_f1": 0.7473,
-      "threshold": 0.05,
-      "epochs_run": 6.0
+      "val_macro_f1": 0.8286,
+      "threshold": 0.725,
+      "epochs_run": 4.0
     },
     {
       "fold": 0,
       "seed": 2,
-      "val_macro_f1": 0.7652,
-      "threshold": 0.05,
-      "epochs_run": 5.0
+      "val_macro_f1": 0.7906,
+      "threshold": 0.35,
+      "epochs_run": 4.0
     },
     {
       "fold": 0,
       "seed": 3,
-      "val_macro_f1": 0.7163,
+      "val_macro_f1": 0.8,
       "threshold": 0.2,
       "epochs_run": 4.0
     },
     {
       "fold": 1,
       "seed": 1,
-      "val_macro_f1": 0.797,
-      "threshold": 0.7,
+      "val_macro_f1": 0.815,
+      "threshold": 0.6,
       "epochs_run": 5.0
     },
     {
       "fold": 1,
       "seed": 2,
-      "val_macro_f1": 0.8412,
-      "threshold": 0.7,
-      "epochs_run": 6.0
+      "val_macro_f1": 0.8052,
+      "threshold": 0.32499999999999996,
+      "epochs_run": 4.0
     },
     {
       "fold": 1,
       "seed": 3,
-      "val_macro_f1": 0.7467,
-      "threshold": 0.05,
+      "val_macro_f1": 0.8036,
+      "threshold": 0.075,
       "epochs_run": 6.0
     },
     {
       "fold": 2,
       "seed": 1,
-      "val_macro_f1": 0.7044,
-      "threshold": 0.2,
+      "val_macro_f1": 0.6579,
+      "threshold": 0.32499999999999996,
+      "epochs_run": 3.0
+    },
+    {
+      "fold": 2,
+      "seed": 2,
+      "val_macro_f1": 0.6836,
+      "threshold": 0.15,
+      "epochs_run": 5.0
+    },
+    {
+      "fold": 2,
+      "seed": 3,
+      "val_macro_f1": 0.6836,
+      "threshold": 0.25,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 3,
+      "seed": 1,
+      "val_macro_f1": 0.6999,
+      "threshold": 0.15,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 3,
+      "seed": 2,
+      "val_macro_f1": 0.6954,
+      "threshold": 0.15,
       "epochs_run": 4.0
     },
     {
-      "fold": 2,
-      "seed": 2,
-      "val_macro_f1": 0.7496,
-      "threshold": 0.1,
-      "epochs_run": 6.0
-    },
-    {
-      "fold": 2,
-      "seed": 3,
-      "val_macro_f1": 0.7496,
-      "threshold": 0.2,
-      "epochs_run": 6.0
-    },
-    {
-      "fold": 3,
-      "seed": 1,
-      "val_macro_f1": 0.7045,
-      "threshold": 0.1,
-      "epochs_run": 6.0
-    },
-    {
-      "fold": 3,
-      "seed": 2,
-      "val_macro_f1": 0.7045,
-      "threshold": 0.1,
-      "epochs_run": 6.0
-    },
-    {
       "fold": 3,
       "seed": 3,
-      "val_macro_f1": 0.7045,
-      "threshold": 0.3,
+      "val_macro_f1": 0.8001,
+      "threshold": 0.35,
       "epochs_run": 5.0
     },
     {
       "fold": 4,
       "seed": 1,
-      "val_macro_f1": 0.8667,
-      "threshold": 0.49999999999999994,
-      "epochs_run": 4.0
+      "val_macro_f1": 0.8347,
+      "threshold": 0.1,
+      "epochs_run": 6.0
     },
     {
       "fold": 4,
       "seed": 2,
-      "val_macro_f1": 0.7922,
-      "threshold": 0.22499999999999998,
+      "val_macro_f1": 0.8622,
+      "threshold": 0.525,
       "epochs_run": 4.0
     },
     {
       "fold": 4,
       "seed": 3,
-      "val_macro_f1": 0.7922,
-      "threshold": 0.75,
+      "val_macro_f1": 0.8172,
+      "threshold": 0.175,
       "epochs_run": 5.0
     }
   ]

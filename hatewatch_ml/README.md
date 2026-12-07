@@ -27,13 +27,13 @@ A **human label always wins** over an AI label for the same message.
 
 ## How evaluation works
 
-- **Test set = every human-labelled message** with a usable label (currently 177, of which 60 are hate).
+- **Test set = every human-labelled message** with a usable label (currently 336, of which 99 are hate).
 - **5-fold cross-validation** (`hwml/cv.py`). The human-labelled messages are split into 5 folds with
   the same share of hate in each, and a post and its comments always in the same fold. For each fold, a model is
   trained on everything else (the other human labels + all AI-labelled messages, minus duplicates
   and messages from the tested posts) and predicts the held-out fold. So every human-labelled message
   is predicted exactly once, by a model that never saw it.
-- **Ablation, "do cheap AI labels help when human labels are scarce?":** `--train-source human` / `ai` trains on only one kind of label; `enriched` keeps the human labels + the AI labels of the enriched extraction, dropping the Alawite-focused first extraction.
+- **Ablation, "do cheap AI labels help when human labels are scarce?":** `--train-source human` / `ai` trains on only one kind of label (`enriched` became identical to `human` once all 400 enriched messages were human-labelled).
 - **Validation** inside each fold (early stopping, decision threshold) uses 20% of the human-labelled
   training posts.
 - **3 seeds per fold** for MARBERT; report the mean ± std, never the best seed.
@@ -46,7 +46,7 @@ A **human label always wins** over an AI label for the same message.
 |---|---|---|
 | 1. Merge + clean | `python -m hwml.prepare_data data/raw/HateWatch_Facebook_X_annotations.xlsx --review400 data/raw/HateWatch_5classes_400.xlsx --review200 data/raw/HateWatch_5classes_200.xlsx --enriched data/raw/HateWatch_400_hate_enriched_review.xlsx` | no |
 | 2. Annotation sheets | `python -m hwml.make_annotation_sheet --enriched <blind.xlsx> <review.xlsx>` | no |
-| 3. Human labels | `python -m hwml.merge_gold annotation/HateWatch_enriched_400_Marlene_2.xlsx --name Marlene` | no |
+| 3. Human labels | `python -m hwml.merge_gold annotation/HateWatch_completed_400_Marlene.xlsx --name Marlene` | no |
 | 4a. Baselines | `python -m hwml.baselines majority` · `tfidf [--train-source human\|ai] [--scheme 3class]` | no |
 | 4b. Lexicon (hackathon prototype) | `python -m hwml.baselines lexicon --repo ../hatewatch --score-fn src.keywords:<fn>` | no |
 | 4c. Existing model as-is | `python -m hwml.zero_shot hayaa` | yes |

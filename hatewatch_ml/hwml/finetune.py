@@ -40,8 +40,9 @@ INITS = {
 class Enc(torch.utils.data.Dataset):
     def __init__(self, tok, texts, ctx, labels, max_len):
         args = (texts, ctx) if ctx is not None else (texts,)
-        if ctx is not None:  # cap context so the message itself keeps most of the token budget
-            ctx = [c[:300] for c in ctx]
+        if ctx is not None:  # cap context (~2.4 chars/token) so the message keeps most of the token budget
+            cap = int(max_len * 2.4)  # 128 tokens -> ~300 chars, 256 -> ~600
+            ctx = [c[:cap] for c in ctx]
         self.enc = tok(*args, truncation="longest_first", max_length=max_len)
         self.labels = labels
 

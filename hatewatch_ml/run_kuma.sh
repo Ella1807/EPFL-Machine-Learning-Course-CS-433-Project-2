@@ -33,14 +33,13 @@ $PY -m hwml.baselines majority
 $PY -m hwml.baselines tfidf
 $PY -m hwml.baselines tfidf --train-source human
 $PY -m hwml.baselines tfidf --train-source ai
-$PY -m hwml.baselines tfidf --train-source enriched
 $PY -m hwml.baselines tfidf --scheme 3class
 $PY -m hwml.zero_shot hayaa
 $PY -m hwml.finetune
 $PY -m hwml.finetune --train-source human
-$PY -m hwml.finetune --train-source enriched
 $PY -m hwml.finetune --train-source ai
-$PY -m hwml.finetune --context --tag ctx
+$PY -m hwml.finetune --init youssefreda9/HAYAA --tag hayaa_ft
+$PY -m hwml.finetune --context --max-len 256 --tag ctx256
 $PY -m hwml.evaluate
 $PY -m hwml.evaluate --scheme 3class
 echo "done - see results/report_binary.md"
