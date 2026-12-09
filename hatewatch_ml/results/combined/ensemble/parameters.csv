@@ -1,0 +1,91 @@
+source,method,fold,threshold,parameters
+phoenix,soft_fixed,0,0.5,{}
+phoenix,soft_fixed,1,0.5,{}
+phoenix,soft_fixed,2,0.5,{}
+phoenix,soft_fixed,3,0.5,{}
+phoenix,soft_fixed,4,0.5,{}
+phoenix,soft_tuned,0,0.25,{}
+phoenix,soft_tuned,1,0.49999999999999994,{}
+phoenix,soft_tuned,2,0.44999999999999996,{}
+phoenix,soft_tuned,3,0.32499999999999996,{}
+phoenix,soft_tuned,4,0.575,{}
+phoenix,calibrated,0,0.22499999999999998,{}
+phoenix,calibrated,1,0.22499999999999998,{}
+phoenix,calibrated,2,0.27499999999999997,{}
+phoenix,calibrated,3,0.32499999999999996,{}
+phoenix,calibrated,4,0.37499999999999994,{}
+phoenix,stacking,0,0.25,"{'coefficients': [0.2196298410457251, 0.11603788854561553]}"
+phoenix,stacking,1,0.25,"{'coefficients': [0.12191805489196386, 0.48318706402601685]}"
+phoenix,stacking,2,0.25,"{'coefficients': [0.14426130381496324, 0.2717581048501522]}"
+phoenix,stacking,3,0.35,"{'coefficients': [0.054408632146840316, 0.22997246151404163]}"
+phoenix,stacking,4,0.32499999999999996,"{'coefficients': [0.21500674790578628, 0.547873597920352]}"
+phoenix,weighted,0,0.3,{'marbert_weight': np.float64(0.6000000000000001)}
+phoenix,weighted,1,0.3,{'marbert_weight': np.float64(0.4)}
+phoenix,weighted,2,0.1,{'marbert_weight': np.float64(0.1)}
+phoenix,weighted,3,0.44999999999999996,{'marbert_weight': np.float64(0.7000000000000001)}
+phoenix,weighted,4,0.575,{'marbert_weight': np.float64(0.5)}
+phoenix,type_aware,0,0.35,{'post': np.float64(0.70625)}
+phoenix,type_aware,1,0.27499999999999997,"{'post': np.float64(0.30526315789473685), 'comment': np.float64(0.5888888888888889)}"
+phoenix,type_aware,2,0.175,"{'post': np.float64(0.43333333333333335), 'comment': np.float64(0.5)}"
+phoenix,type_aware,3,0.37499999999999994,"{'comment': np.float64(0.5888888888888889), 'post': np.float64(0.1724137931034483)}"
+phoenix,type_aware,4,0.575,{'post': np.float64(0.5)}
+phoenix,platform_aware,0,0.25,"{'facebook': np.float64(0.44651162790697674), 'x': np.float64(0.5)}"
+phoenix,platform_aware,1,0.35,"{'x': np.float64(0.3463414634146341), 'facebook': np.float64(0.1923076923076923)}"
+phoenix,platform_aware,2,0.22499999999999998,"{'x': np.float64(0.4377358490566038), 'facebook': np.float64(0.44878048780487806)}"
+phoenix,platform_aware,3,0.44999999999999996,"{'facebook': np.float64(0.5), 'x': np.float64(0.1923076923076923)}"
+phoenix,platform_aware,4,0.49999999999999994,"{'x': np.float64(0.672340425531915), 'facebook': np.float64(0.21276595744680848)}"
+combined,soft_fixed,0,0.5,{}
+combined,soft_fixed,1,0.5,{}
+combined,soft_fixed,2,0.5,{}
+combined,soft_fixed,3,0.5,{}
+combined,soft_fixed,4,0.5,{}
+combined,soft_tuned,0,0.49999999999999994,{}
+combined,soft_tuned,1,0.525,{}
+combined,soft_tuned,2,0.575,{}
+combined,soft_tuned,3,0.575,{}
+combined,soft_tuned,4,0.35,{}
+combined,calibrated,0,0.37499999999999994,{}
+combined,calibrated,1,0.39999999999999997,{}
+combined,calibrated,2,0.39999999999999997,{}
+combined,calibrated,3,0.44999999999999996,{}
+combined,calibrated,4,0.22499999999999998,{}
+combined,stacking,0,0.49999999999999994,"{'coefficients': [0.06965206138469784, 0.19310577400613632]}"
+combined,stacking,1,0.35,"{'coefficients': [0.357028560871862, 0.17838710915735512]}"
+combined,stacking,2,0.42499999999999993,"{'coefficients': [0.05498705221055398, 0.2974392675439762]}"
+combined,stacking,3,0.22499999999999998,"{'coefficients': [0.10741850185962427, 0.22125099470140464]}"
+combined,stacking,4,0.49999999999999994,"{'coefficients': [0.17379057838712153, 0.319307317524557]}"
+combined,weighted,0,0.49999999999999994,{'marbert_weight': np.float64(0.4)}
+combined,weighted,1,0.525,{'marbert_weight': np.float64(0.5)}
+combined,weighted,2,0.675,{'marbert_weight': np.float64(0.4)}
+combined,weighted,3,0.42499999999999993,{'marbert_weight': np.float64(0.2)}
+combined,weighted,4,0.35,{'marbert_weight': np.float64(0.5)}
+combined,type_aware,0,0.49999999999999994,{'post': np.float64(0.5)}
+combined,type_aware,1,0.49999999999999994,"{'post': np.float64(0.5), 'comment': np.float64(0.7222222222222222)}"
+combined,type_aware,2,0.49999999999999994,"{'post': np.float64(0.3666666666666667), 'comment': np.float64(0.7058823529411764)}"
+combined,type_aware,3,0.32499999999999996,"{'comment': np.float64(0.7222222222222222), 'post': np.float64(0.30344827586206896)}"
+combined,type_aware,4,0.32499999999999996,{'post': np.float64(0.5661016949152543)}
+combined,platform_aware,0,0.42499999999999993,"{'facebook': np.float64(0.5), 'x': np.float64(0.5607843137254902)}"
+combined,platform_aware,1,0.49999999999999994,"{'x': np.float64(0.5), 'facebook': np.float64(0.8076923076923077)}"
+combined,platform_aware,2,0.575,"{'x': np.float64(0.3754716981132076), 'facebook': np.float64(0.551219512195122)}"
+combined,platform_aware,3,0.49999999999999994,"{'facebook': np.float64(0.5), 'x': np.float64(0.8076923076923077)}"
+combined,platform_aware,4,0.32499999999999996,"{'x': np.float64(0.5), 'facebook': np.float64(0.44255319148936173)}"
+all_four,soft_fixed,0,0.5,{}
+all_four,soft_fixed,1,0.5,{}
+all_four,soft_fixed,2,0.5,{}
+all_four,soft_fixed,3,0.5,{}
+all_four,soft_fixed,4,0.5,{}
+all_four,soft_tuned,0,0.42499999999999993,{}
+all_four,soft_tuned,1,0.575,{}
+all_four,soft_tuned,2,0.525,{}
+all_four,soft_tuned,3,0.25,{}
+all_four,soft_tuned,4,0.3,{}
+all_four,calibrated,0,0.3,{}
+all_four,calibrated,1,0.32499999999999996,{}
+all_four,calibrated,2,0.37499999999999994,{}
+all_four,calibrated,3,0.37499999999999994,{}
+all_four,calibrated,4,0.39999999999999997,{}
+all_four,stacking,0,0.175,"{'coefficients': [0.1190473393234049, -0.1443528486376202, 0.0645493677876798, 0.26728878965290415]}"
+all_four,stacking,1,0.32499999999999996,"{'coefficients': [-0.10726665653239623, 0.13367634633363254, 0.3580574548489141, 0.13249009632133402]}"
+all_four,stacking,2,0.2,"{'coefficients': [0.10363474270704803, 0.19921622311556642, 0.024654048800532846, 0.10152339866120583]}"
+all_four,stacking,3,0.25,"{'coefficients': [-0.07708277192830314, 0.16532452384493632, 0.13606057418313666, 0.03639873333962409]}"
+all_four,stacking,4,0.49999999999999994,"{'coefficients': [0.0268666102455947, 0.07071607884379863, 0.1640998400625195, 0.29796287819840034]}"

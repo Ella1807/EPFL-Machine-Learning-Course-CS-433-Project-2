@@ -1,0 +1,72 @@
+{
+  "model": "UBC-NLP/MARBERTv2",
+  "args": {
+    "init": "marbert",
+    "tag": "v1",
+    "scheme": "binary",
+    "context": false,
+    "seeds": [
+      1
+    ],
+    "epochs": 6.0,
+    "lr": 2e-05,
+    "batch": 16,
+    "max_len": 128,
+    "tune_threshold": true,
+    "train_source": "combined",
+    "folds": null,
+    "save_model": false
+  },
+  "runs": [
+    {
+      "fold": 0,
+      "seed": 1,
+      "val_macro_f1": 0.7164,
+      "threshold": 0.37499999999999994,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 1,
+      "seed": 1,
+      "val_macro_f1": 0.8317,
+      "threshold": 0.22499999999999998,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 2,
+      "seed": 1,
+      "val_macro_f1": 0.7164,
+      "threshold": 0.32499999999999996,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 3,
+      "seed": 1,
+      "val_macro_f1": 0.7391,
+      "threshold": 0.49999999999999994,
+      "epochs_run": 6.0
+    },
+    {
+      "fold": 4,
+      "seed": 1,
+      "val_macro_f1": 0.75,
+      "threshold": 0.05,
+      "epochs_run": 6.0
+    }
+  ],
+  "metrics": {
+    "n_test": 336,
+    "completed_folds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "hate_f1": 0.6320754716981132,
+    "precision": 0.5929203539823009,
+    "recall": 0.6767676767676768,
+    "macro_f1": 0.7312551271534045,
+    "average_precision": 0.5821852269995816
+  }
+}

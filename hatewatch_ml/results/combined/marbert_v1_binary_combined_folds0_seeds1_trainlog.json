@@ -1,0 +1,42 @@
+{
+  "model": "UBC-NLP/MARBERTv2",
+  "args": {
+    "init": "marbert",
+    "tag": "v1",
+    "scheme": "binary",
+    "context": false,
+    "seeds": [
+      1
+    ],
+    "epochs": 6.0,
+    "lr": 2e-05,
+    "batch": 16,
+    "max_len": 128,
+    "tune_threshold": true,
+    "train_source": "combined",
+    "folds": [
+      0
+    ],
+    "save_model": false
+  },
+  "runs": [
+    {
+      "fold": 0,
+      "seed": 1,
+      "val_macro_f1": 0.7164,
+      "threshold": 0.37499999999999994,
+      "epochs_run": 6.0
+    }
+  ],
+  "metrics": {
+    "n_test": 67,
+    "completed_folds": [
+      0
+    ],
+    "hate_f1": 0.6538461538461539,
+    "precision": 0.53125,
+    "recall": 0.85,
+    "macro_f1": 0.7171669793621014,
+    "average_precision": 0.6739064067802796
+  }
+}
