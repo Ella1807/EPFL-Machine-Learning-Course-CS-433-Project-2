@@ -1,0 +1,402 @@
+﻿sample_id,class,target,incitement,notes,target_raw,label_binary,label_3class,annotator
+HWE-307,Offensive (not hate),,,describes the people ho have relationships with alawites women and leak info to them as foolish,,0.0,1.0,Marlene
+HWE-274,Hate,Alawites,1.0,a sunni (propbably) person sharing the ''philosophy'' of a single alawite person regarding sunnis and generalizes this hateful ideology to all alawites,Alawite,1.0,2.0,Marlene
+HWE-386,Not usable,,,not relevant its about sheeps in iraq in 1898,,,,Marlene
+HWE-211,Hate,Kurds,2.0,"insults a kurdist guy (probably) based on his comment on a post, insulting also the whole party that represents the kurds calling htem communists and pigs",Kurds,1.0,2.0,Marlene
+HWE-321,Hate,Druze,2.0,"post: criticizes israelis and how theres not enough aid for the druze
+comment: criticizes israel and the druze, especially the druze saying an enemy from within is worse then an enemy from outside, calling them ''les enfants de Daesh'' which is a terrorist group saying they should leave, calls to change the political situation to get rid of the ''abuse'' that the moutain people suffer from bcs of the druze",Druze,1.0,2.0,Marlene
+HWE-248,Normal,,,news abt what a druze leader said,,0.0,0.0,Marlene
+HWE-203,Not usable,,,résumé d'un entretien avec une femme Kurd a un festival de film,,,,Marlene
+HWE-283,Normal,Several groups,,"Kurdish, Alawite",Several groups,0.0,0.0,Marlene
+HWE-219,Not usable,,,vend une voiture nissan ''sunny'',,,,Marlene
+HWE-281,Normal,,,"sarcasm, seems like political criticism",,0.0,0.0,Marlene
+HWE-188,Offensive (not hate),,,end of the dog al julani,,0.0,1.0,Marlene
+HWE-152,Hate,Alawites,0.0,news reporting but using coded slur,Alawite,1.0,2.0,Marlene
+HWE-171,Normal,,,political criticism,,0.0,0.0,Marlene
+HWE-338,Normal,,,News reporting,,0.0,0.0,Marlene
+HWE-193,Hate,Druze,1.0,insults israelis and at the end say that a druze working for an israeli is a dog,Druze,1.0,2.0,Marlene
+HWE-130,Offensive (not hate),,,criticizes a specific leader druze leader,,0.0,1.0,Marlene
+HWE-141,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-317,Hate,Kurds,1.0,saying kurds are not native to the land of Syria and they are bad for syria,Kurds,1.0,2.0,Marlene
+HWE-174,Not usable,,,talks about how its not ok to hurt a child quoting religious beliefs,,,,Marlene
+HWE-138,Normal,,,news reporting,,0.0,0.0,Marlene
+HWE-189,Normal,Women,,calls for prevention (assault of women),Women,0.0,0.0,Marlene
+HWE-102,Hate,Alawites,1.0,"alawites are traitors, were with assads regime, and work for israel",Alawite,1.0,2.0,Marlene
+HWE-289,Not usable,,,not relevant,,,,Marlene
+HWE-205,Normal,,,news reporting,,0.0,0.0,Marlene
+HWE-198,Normal,,,news reporting:killing of two druze brothers,,0.0,0.0,Marlene
+HWE-086,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-038,Offensive (not hate),,,criticising syrian armed forces,,0.0,1.0,Marlene
+HWE-263,Normal,Several groups,,"counterspeech, defending the druze by giving arguments against the muslims but no hate or offense",Several groups,0.0,0.0,Marlene
+HWE-143,Hate,Sunnis,1.0,saying sunnis are allies of israel so traitors,Sunnis,1.0,2.0,Marlene
+HWE-028,Not usable,,,not relevant,,,,Marlene
+HWE-302,Normal,Several groups,,"Alawite, Women",Several groups,0.0,0.0,Marlene
+HWE-275,Hate,Alawites,1.0,alawites as traitors,Alawite,1.0,2.0,Marlene
+HWE-347,Not usable,,,medical questions,,,,Marlene
+HWE-364,Normal,,,news reporting,,0.0,0.0,Marlene
+HWE-314,Offensive (not hate),,,insult a specific person,,0.0,1.0,Marlene
+HWE-259,Normal,,,news reporting,,0.0,0.0,Marlene
+HWE-333,Not usable,,,talks abt kursih dish,,,,Marlene
+HWE-346,Normal,,,positive person happy to see kurds have rights,,0.0,0.0,Marlene
+HWE-243,Normal,Several groups,,"Shias, Sunnis",Several groups,0.0,0.0,Marlene
+HWE-126,Normal,,,informative,,0.0,0.0,Marlene
+HWE-277,Not usable,,,,,,,Marlene
+HWE-041,Hate,Several groups,1.0,"Alawite,Druze",Several groups,1.0,2.0,Marlene
+HWE-181,Not usable,,,,,,,Marlene
+HWE-191,Hate,Druze,1.0,praising the troibes (sunni) rising up against the druze,Druze,1.0,2.0,Marlene
+HWE-303,Offensive (not hate),Several groups,,"Druze, Christians, Alawite",Several groups,0.0,1.0,Marlene
+HWE-046,Hate,Druze,0.0,basically calling the druze terrorists,Druze,1.0,2.0,Marlene
+HWE-380,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-260,Hate,Several groups,1.0,"Druze, Kurds",Several groups,1.0,2.0,Marlene
+HWE-047,Hate,Sunnis,0.0,defending the minorities but attacking sunni beliefs (stereotyping),Sunnis,1.0,2.0,Marlene
+HWE-360,Not usable,,,abt hassan nasrallah,,,,Marlene
+HWE-335,Hate,Sunnis,1.0,saying islam is a mental illness,Sunnis,1.0,2.0,Marlene
+HWE-395,Hate,Several groups,0.0,"Alawite, Shias,Druze",Several groups,1.0,2.0,Marlene
+HWE-349,Normal,Bedouins / Tribes,,positive,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-319,Normal,,,informative,,0.0,0.0,Marlene
+HWE-366,Normal,Druze,,news report,Druze,0.0,0.0,Marlene
+HWE-396,Normal,Druze,,saying druze gang so generalizing,Druze,0.0,0.0,Marlene
+HWE-271,Normal,Kurds,,positively talking abt a kurd girl he met who says they are actually very happy abt the fall of assad s regime,Kurds,0.0,0.0,Marlene
+HWE-306,Normal,,,informative,,0.0,0.0,Marlene
+HWE-131,Hate,Druze,1.0,,Druze,1.0,2.0,Marlene
+HWE-213,Normal,,,sarcasm used to mock sunnis who support trump,,0.0,0.0,Marlene
+HWE-020,Normal,Alawites,,author sarcastically defending an author who is insulted with the slur nussayri,Alawite,0.0,0.0,Marlene
+HWE-230,Offensive (not hate),,,defends alawites but slurs against assads regime and a famous person,,0.0,1.0,Marlene
+HWE-231,Not usable,,,about tunisia,,,,Marlene
+HWE-106,Unsure,,,,,,,Marlene
+HWE-040,Hate,Druze,1.0,,Druze,1.0,2.0,Marlene
+HWE-194,Hate,Several groups,2.0,"Alawites, Druze, Atheists",Several groups,1.0,2.0,Marlene
+HWE-071,Not usable,,,,,,,Marlene
+HWE-146,Normal,Kurds,,amazed tha t kurd is participating in a military parade,Kurds,0.0,0.0,Marlene
+HWE-363,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-033,Hate,Several groups,0.0,"Sunnis, Minorities",Several groups,1.0,2.0,Marlene
+HWE-092,Hate,Several groups,2.0,"Alawite, Women",Several groups,1.0,2.0,Marlene
+HWE-393,Hate,Alawites,1.0,,Alawite,1.0,2.0,Marlene
+HWE-164,Not usable,,,,,,,Marlene
+HWE-159,Normal,,,,,0.0,0.0,Marlene
+HWE-072,Hate,Several groups,1.0,"Sunnis, Bedouins / Tribes",Several groups,1.0,2.0,Marlene
+HWE-382,Normal,Druze,,,Druze,0.0,0.0,Marlene
+HWE-299,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-206,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-273,Normal,Several groups,,"Sunnis, Alawite",Several groups,0.0,0.0,Marlene
+HWE-216,Hate,Sunnis,3.0,basically saying may a nuclear bomb wipe out sunnis off syria,Sunnis,1.0,2.0,Marlene
+HWE-075,Normal,Several groups,,"Alawite, Women",Several groups,0.0,0.0,Marlene
+HWE-316,Unsure,,,probably hate against alawites but not sure if he just means it informatively,,,,Marlene
+HWE-142,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-029,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-057,Normal,,,,,0.0,0.0,Marlene
+HWE-294,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-270,Unsure,,,,,,,Marlene
+HWE-060,Unsure,,,,,,,Marlene
+HWE-370,Normal,Several groups,,"Sunnis, Alawite, Druze, Kurds",Several groups,0.0,0.0,Marlene
+HWE-099,Not usable,,,,,,,Marlene
+HWE-014,Normal,Several groups,,"Alawite, Women",Several groups,0.0,0.0,Marlene
+HWE-070,Hate,Alawites,1.0,,Alawite,1.0,2.0,Marlene
+HWE-185,Not usable,,,,,,,Marlene
+HWE-196,Offensive (not hate),Druze,,,Druze,0.0,1.0,Marlene
+HWE-032,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-069,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-183,Normal,,,,,0.0,0.0,Marlene
+HWE-262,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-066,Not usable,,,,,,,Marlene
+HWE-036,Hate,Sunnis,0.0,,Sunnis,1.0,2.0,Marlene
+HWE-065,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-290,Hate,Alawites,1.0,,Alawite,1.0,2.0,Marlene
+HWE-151,Not usable,,,,,,,Marlene
+HWE-059,Normal,,,,,0.0,0.0,Marlene
+HWE-051,Normal,Several groups,,"Druze, Alawite, Bedouins / Tribes",Several groups,0.0,0.0,Marlene
+HWE-264,Unsure,,,,,,,Marlene
+HWE-079,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-113,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-238,Not usable,,,,,,,Marlene
+HWE-190,Normal,Several groups,,"Sunnis, Alawite",Several groups,0.0,0.0,Marlene
+HWE-210,Normal,Alawites,,,Alawite,0.0,0.0,Marlene
+HWE-134,Hate,Several groups,1.0,"Druze, Alawite",Several groups,1.0,2.0,Marlene
+HWE-376,Not usable,,,,,,,Marlene
+HWE-019,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-228,Normal,,,,,0.0,0.0,Marlene
+HWE-115,Hate,Druze,2.0,,Druze,1.0,2.0,Marlene
+HWE-182,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-053,Offensive (not hate),,,attacking political leader,,0.0,1.0,Marlene
+HWE-082,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-379,Hate,Sunnis,0.0,,Sunnis,1.0,2.0,Marlene
+HWE-256,Hate,Women,0.0,,Women,1.0,2.0,Marlene
+HWE-212,Hate,Alawites,1.0,,Alawite,1.0,2.0,Marlene
+HWE-013,Normal,,,,,0.0,0.0,Marlene
+HWE-054,Unsure,,,sarcastically offensive towards a specific sheikh but lowkey ambiguous,,,,Marlene
+HWE-255,Unsure,,,,,,,Marlene
+HWE-176,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-124,Not usable,,,,,,,Marlene
+HWE-077,Normal,,,,,0.0,0.0,Marlene
+HWE-133,Hate,Several groups,2.0,"Alawite, Shias, Kurds, Atheists",Several groups,1.0,2.0,Marlene
+HWE-042,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-121,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-123,Hate,Several groups,1.0,"Alawite, Women",Several groups,1.0,2.0,Marlene
+HWE-091,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-327,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-162,Normal,Several groups,,"Bedouins / Tribes, Druze",Several groups,0.0,0.0,Marlene
+HWE-098,Hate,Sunnis,1.0,,Sunnis,1.0,2.0,Marlene
+HWE-358,Normal,Several groups,,"Alawite,Kurds",Several groups,0.0,0.0,Marlene
+HWE-322,Normal,Several groups,,"Druze, Alawite, Kurds",Several groups,0.0,0.0,Marlene
+HWE-300,Hate,Sunnis,0.0,,Sunnis,1.0,2.0,Marlene
+HWE-049,Normal,Sunnis,,,Sunnis,0.0,0.0,Marlene
+HWE-109,Hate,Alawites,1.0,,Alawite,1.0,2.0,Marlene
+HWE-195,Hate,Several groups,1.0,"Druze, Alawite",Several groups,1.0,2.0,Marlene
+HWE-345,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-279,Normal,Several groups,,"Women, Bedouins / Tribes",Several groups,0.0,0.0,Marlene
+HWE-160,Hate,Druze,1.0,,Druze,1.0,2.0,Marlene
+HWE-135,Hate,Several groups,1.0,"Druze, Yazidis, Alawite, Shias, and Kurds",Several groups,1.0,2.0,Marlene
+HWE-080,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-298,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-315,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-374,Hate,Christians,1.0,,Christians,1.0,2.0,Marlene
+HWE-096,Hate,Several groups,1.0,"Sunnis, Alawite, Kurds,",Several groups,1.0,2.0,Marlene
+HWE-348,Normal,,,,,0.0,0.0,Marlene
+HWE-173,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-111,Hate,Kurds,1.0,calling them a cancer,Kurds,1.0,2.0,Marlene
+HWE-078,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-341,Hate,Druze,1.0,,Druze,1.0,2.0,Marlene
+HWE-217,Not usable,,,,,,,Marlene
+HWE-156,Normal,,,,,0.0,0.0,Marlene
+HWE-081,Hate,Women,0.0,misogynistic,Women,1.0,2.0,Marlene
+HWE-351,Normal,Sunnis,,,Sunnis,0.0,0.0,Marlene
+HWE-357,Hate,Several groups,2.0,"Alawite, Women",Several groups,1.0,2.0,Marlene
+HWE-204,Normal,,,,,0.0,0.0,Marlene
+HWE-220,Not usable,,,,,,,Marlene
+HWE-148,Unsure,,,,,,,Marlene
+HWE-384,Unsure,,,not sure if this could be hate since we dont know the target,,,,Marlene
+HWE-145,Normal,Druze,,,Druze,0.0,0.0,Marlene
+HWE-017,Not usable,,,,,,,Marlene
+HWE-186,Hate,Kurds,1.0,,Kurds,1.0,2.0,Marlene
+HWE-187,Hate,Sunnis,0.0,,Sunnis,1.0,2.0,Marlene
+HWE-387,Hate,Sunnis,0.0,,Sunnis,1.0,2.0,Marlene
+HWE-101,Hate,Alawites,1.0,,Alawite,1.0,2.0,Marlene
+HWE-369,Normal,,,,,0.0,0.0,Marlene
+HWE-093,Not usable,,,,,,,Marlene
+HWE-394,Normal,Several groups,,"Bedouins / Tribes, Druze",Several groups,0.0,0.0,Marlene
+HWE-150,Hate,Shia,0.0,,Shias,1.0,2.0,Marlene
+HWE-355,Normal,Druze,,,Druze,0.0,0.0,Marlene
+HWE-340,Normal,Several groups,,"Muslims, Christians, Druze, Alawite, Kurds, Armenians, Assyrians,",Several groups,0.0,0.0,Marlene
+HWE-359,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-237,Not usable,,,,,,,Marlene
+HWE-397,Not usable,,,,,,,Marlene
+HWE-083,Hate,Alawites,0.0,,Alawite,1.0,2.0,Marlene
+HWE-353,Normal,,,,,0.0,0.0,Marlene
+HWE-158,Normal,,,,,0.0,0.0,Marlene
+HWE-129,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-058,Not usable,,,,,,,Marlene
+HWE-354,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-055,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-169,Normal,Several groups,,"Kurds, Arabs",Several groups,0.0,0.0,Marlene
+HWE-007,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-120,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-108,Hate,Several groups,2.0,"Alawite, Women, Sunnis,",Several groups,1.0,2.0,Marlene
+HWE-005,Normal,Several groups,,"Shias, Alawite",Several groups,0.0,0.0,Marlene
+HWE-031,Normal,Several groups,,"Bedouins / Tribes, Kurds",Several groups,0.0,0.0,Marlene
+HWE-087,Hate,Druze,1.0,,Druze,1.0,2.0,Marlene
+HWE-155,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-001,Hate,Bedouins / Tribes,1.0,,Bedouins / Tribes,1.0,2.0,Marlene
+HWE-118,Not usable,,,,,,,Marlene
+HWE-119,Normal,Several groups,,"Kurds, Bedouins / Tribes, Turkmen, Arabs",Several groups,0.0,0.0,Marlene
+HWE-311,Normal,Druze,,,Druze,0.0,0.0,Marlene
+HWE-153,Hate,Several groups,0.0,"Sunnis, minorities",Several groups,1.0,2.0,Marlene
+HWE-246,Normal,Alawites,,,Alawite,0.0,0.0,Marlene
+HWE-304,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-258,Not usable,,,,,,,Marlene
+HWE-136,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-254,Normal,,,,,0.0,0.0,Marlene
+HWE-268,Normal,,,,,0.0,0.0,Marlene
+HWE-024,Unsure,,,,,,,Marlene
+HWE-170,Hate,Several groups,1.0,"Kurds, Alawite, Atheists",Several groups,1.0,2.0,Marlene
+HWE-064,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-265,Not usable,,,,,,,Marlene
+HWE-207,Normal,Alawites,,,Alawite,0.0,0.0,Marlene
+HWE-048,Hate,Alawites,1.0,,Alawite,1.0,2.0,Marlene
+HWE-062,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-250,Not usable,,,,,,,Marlene
+HWE-201,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-050,Normal,,,,,0.0,0.0,Marlene
+HWE-330,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-286,Normal,Several groups,,"Alawite, Druze, Kurds, Shias, Sunnis",Several groups,0.0,0.0,Marlene
+HWE-107,Not usable,,,,,,,Marlene
+HWE-375,Normal,Several groups,,"Shias, Sunnis",Several groups,0.0,0.0,Marlene
+HWE-009,Hate,Sunnis,1.0,talking abt how nussayris should unite against sunnis,Sunnis,1.0,2.0,Marlene
+HWE-128,Hate,Alawites,1.0,,Alawite,1.0,2.0,Marlene
+HWE-361,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-267,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-003,Normal,Druze,,,Druze,0.0,0.0,Marlene
+HWE-105,Normal,Druze,,,Druze,0.0,0.0,Marlene
+HWE-223,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-297,Hate,Kurds,2.0,,Kurds,1.0,2.0,Marlene
+HWE-023,Normal,Alawites,,,Alawite,0.0,0.0,Marlene
+HWE-112,Hate,Shia,1.0,,Shias,1.0,2.0,Marlene
+HWE-242,Normal,Several groups,,"Alawite, Women",Several groups,0.0,0.0,Marlene
+HWE-015,Hate,Several groups,0.0,"Shias, Alawite",Several groups,1.0,2.0,Marlene
+HWE-084,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-398,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-252,Normal,,,,,0.0,0.0,Marlene
+HWE-012,Normal,Druze,,,Druze,0.0,0.0,Marlene
+HWE-034,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-385,Hate,Several groups,0.0,"Shias, Sunnis",Several groups,1.0,2.0,Marlene
+HWE-287,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-365,Normal,Several groups,,"Alawite, Kurds",Several groups,0.0,0.0,Marlene
+HWE-320,Normal,Alawites,,,Alawite,0.0,0.0,Marlene
+HWE-356,Normal,,,,,0.0,0.0,Marlene
+HWE-006,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-388,Normal,,,,,0.0,0.0,Marlene
+HWE-318,Normal,,,,,0.0,0.0,Marlene
+HWE-399,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-002,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-227,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-039,Hate,Several groups,0.0,"Alawite, Women",Several groups,1.0,2.0,Marlene
+HWE-241,Hate,Alawites,0.0,,Alawite,1.0,2.0,Marlene
+HWE-245,Normal,,,,,0.0,0.0,Marlene
+HWE-257,Normal,Several groups,,"Shias, Bedouins / Tribes",Several groups,0.0,0.0,Marlene
+HWE-045,Normal,Druze,,,Druze,0.0,0.0,Marlene
+HWE-229,Normal,Several groups,,"Druze, Bedouins / Tribes",Several groups,0.0,0.0,Marlene
+HWE-372,Unsure,,,,,,,Marlene
+HWE-293,Normal,Several groups,,"Alawite, Druze, Christians, Kurds",Several groups,0.0,0.0,Marlene
+HWE-027,Normal,Sunnis,,,Sunnis,0.0,0.0,Marlene
+HWE-089,Hate,Sunnis,1.0,,Sunnis,1.0,2.0,Marlene
+HWE-022,Unsure,,,,,,,Marlene
+HWE-336,Not usable,,,,,,,Marlene
+HWE-253,Hate,Bedouins / Tribes,2.0,,Bedouins / Tribes,1.0,2.0,Marlene
+HWE-068,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-043,Normal,Several groups,,"Christians, Women, Alawite, Druze",Several groups,0.0,0.0,Marlene
+HWE-037,Hate,Kurds,0.0,,Kurds,1.0,2.0,Marlene
+HWE-291,Hate,Kurds,1.0,,Kurds,1.0,2.0,Marlene
+HWE-288,Hate,Sunnis,0.0,,Sunnis,1.0,2.0,Marlene
+HWE-261,Hate,Alawites,1.0,,Alawite,1.0,2.0,Marlene
+HWE-332,Hate,Several groups,1.0,"Druze, Kurds, Alawite, Christians",Several groups,1.0,2.0,Marlene
+HWE-154,Normal,,,,,0.0,0.0,Marlene
+HWE-035,Normal,Several groups,,"Bedouins / Tribes, Druze",Several groups,0.0,0.0,Marlene
+HWE-280,Normal,,,,,0.0,0.0,Marlene
+HWE-325,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-368,Normal,,,,,0.0,0.0,Marlene
+HWE-063,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-344,Hate,Sunnis,0.0,,Sunnis,1.0,2.0,Marlene
+HWE-010,Not usable,,,,,,,Marlene
+HWE-389,Hate,Several groups,1.0,"Sunnis, Muslims, Jews, Arabs",Several groups,1.0,2.0,Marlene
+HWE-234,Normal,,,,,0.0,0.0,Marlene
+HWE-103,Not usable,,,,,,,Marlene
+HWE-004,Not usable,,,,,,,Marlene
+HWE-373,Normal,Druze,,,Druze,0.0,0.0,Marlene
+HWE-247,Not usable,,,,,,,Marlene
+HWE-144,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-030,Normal,Several groups,,"Sunnis, Alawite, Druze, Kurds",Several groups,0.0,0.0,Marlene
+HWE-328,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-026,Normal,,,,,0.0,0.0,Marlene
+HWE-197,Normal,,,,,0.0,0.0,Marlene
+HWE-285,Normal,,,,,0.0,0.0,Marlene
+HWE-390,Hate,Sunnis,1.0,,Sunnis,1.0,2.0,Marlene
+HWE-044,Hate,Several groups,1.0,"Alawite, Druze",Several groups,1.0,2.0,Marlene
+HWE-334,Hate,Bedouins / Tribes,0.0,,Bedouins / Tribes,1.0,2.0,Marlene
+HWE-301,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-343,Normal,Several groups,,"Sunnis, Shias",Several groups,0.0,0.0,Marlene
+HWE-127,Hate,Shia,1.0,,Shias,1.0,2.0,Marlene
+HWE-383,Normal,Alawites,,,Alawite,0.0,0.0,Marlene
+HWE-276,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-008,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-177,Normal,Druze,,,Druze,0.0,0.0,Marlene
+HWE-371,Hate,Several groups,1.0,"Druze, Alawite",Several groups,1.0,2.0,Marlene
+HWE-117,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-021,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-233,Normal,,,,,0.0,0.0,Marlene
+HWE-011,Hate,Several groups,1.0,"Alawite, Women",Several groups,1.0,2.0,Marlene
+HWE-266,Normal,Several groups,,"Alawite, Shias",Several groups,0.0,0.0,Marlene
+HWE-114,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-378,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-016,Hate,Several groups,2.0,"Druze, Alawite, Kurds",Several groups,1.0,2.0,Marlene
+HWE-240,Normal,Druze,,,Druze,0.0,0.0,Marlene
+HWE-236,Normal,Several groups,,"Kurds, Bedouins / Tribes",Several groups,0.0,0.0,Marlene
+HWE-323,Normal,,,,,0.0,0.0,Marlene
+HWE-309,Hate,Sunnis,0.0,,Sunnis,1.0,2.0,Marlene
+HWE-272,Hate,Several groups,1.0,"Alawite, Women",Several groups,1.0,2.0,Marlene
+HWE-350,Normal,Alawites,,,Alawite,0.0,0.0,Marlene
+HWE-226,Normal,Several groups,,"Druze, Bedouins / Tribes",Several groups,0.0,0.0,Marlene
+HWE-165,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-295,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-342,Normal,,,,,0.0,0.0,Marlene
+HWE-208,Not usable,,,,,,,Marlene
+HWE-215,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-085,Hate,Other (write in notes),2.0,Afghans,Other (write in notes),1.0,2.0,Marlene
+HWE-166,Normal,Several groups,,"Alawite, Christians, Druze",Several groups,0.0,0.0,Marlene
+HWE-125,Hate,Alawites,2.0,,Alawite,1.0,2.0,Marlene
+HWE-137,Unsure,,,,,,,Marlene
+HWE-018,Normal,Several groups,,"Alawite, Druze, Kurds, Arabs",Several groups,0.0,0.0,Marlene
+HWE-192,Unsure,,,,,,,Marlene
+HWE-104,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-221,Hate,Sunnis,0.0,,Sunnis,1.0,2.0,Marlene
+HWE-025,Normal,,,,,0.0,0.0,Marlene
+HWE-232,Normal,,,,,0.0,0.0,Marlene
+HWE-278,Normal,Several groups,,"Alawite, Women",Several groups,0.0,0.0,Marlene
+HWE-244,Hate,Alawites,1.0,,Alawite,1.0,2.0,Marlene
+HWE-172,Not usable,,,,,,,Marlene
+HWE-296,Hate,Bedouins / Tribes,1.0,,Bedouins / Tribes,1.0,2.0,Marlene
+HWE-312,Normal,Several groups,,"Druze, Kurds, Women",Several groups,0.0,0.0,Marlene
+HWE-235,Normal,,,,,0.0,0.0,Marlene
+HWE-074,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-305,Normal,Several groups,,"Kurds, Sunnis, Alawite, Druze",Several groups,0.0,0.0,Marlene
+HWE-199,Normal,,,,,0.0,0.0,Marlene
+HWE-088,Hate,Sunnis,0.0,,Sunnis,1.0,2.0,Marlene
+HWE-214,Hate,Alawites,1.0,,Alawite,1.0,2.0,Marlene
+HWE-337,Not usable,,,,,,,Marlene
+HWE-292,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-061,Normal,,,,,0.0,0.0,Marlene
+HWE-180,Normal,Several groups,,"Druze, Alawite, Shias",Several groups,0.0,0.0,Marlene
+HWE-149,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-249,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-222,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-147,Hate,Several groups,1.0,"Alawite, Women",Several groups,1.0,2.0,Marlene
+HWE-239,Normal,Alawites,,,Alawite,0.0,0.0,Marlene
+HWE-184,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-178,Normal,Druze,,,Druze,0.0,0.0,Marlene
+HWE-202,Normal,,,,,0.0,0.0,Marlene
+HWE-331,Normal,,,,,0.0,0.0,Marlene
+HWE-310,Normal,Several groups,,"Kurds, Bedouins / Tribes",Several groups,0.0,0.0,Marlene
+HWE-076,Normal,,,,,0.0,0.0,Marlene
+HWE-110,Normal,,,,,0.0,0.0,Marlene
+HWE-094,Hate,Several groups,0.0,"Alawite, Shias",Several groups,1.0,2.0,Marlene
+HWE-339,Normal,,,,,0.0,0.0,Marlene
+HWE-161,Hate,Druze,1.0,if you look at parent post this is talking abt druze but ig it could be any group (othe rthen christians),Druze,1.0,2.0,Marlene
+HWE-073,Unsure,,,,,,,Marlene
+HWE-140,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-139,Unsure,,,,,,,Marlene
+HWE-377,Normal,Alawites,,,Alawite,0.0,0.0,Marlene
+HWE-168,Normal,Alawites,,,Alawite,0.0,0.0,Marlene
+HWE-097,Normal,,,,,0.0,0.0,Marlene
+HWE-175,Not usable,,,,,,,Marlene
+HWE-132,Unsure,,,the picture shows druze thanking netanyahu ( so stereotype that druze ally with israel) but the comment itself is not really hate,,,,Marlene
+HWE-225,Hate,Kurds,0.0,,Kurds,1.0,2.0,Marlene
+HWE-282,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-122,Hate,Alawites,1.0,,Alawite,1.0,2.0,Marlene
+HWE-308,Hate,Sunnis,1.0,,Sunnis,1.0,2.0,Marlene
+HWE-179,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-052,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-269,Normal,Alawites,,,Alawite,0.0,0.0,Marlene
+HWE-200,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-367,Not usable,,,,,,,Marlene
+HWE-067,Hate,Several groups,1.0,"Alawite, Women",Several groups,1.0,2.0,Marlene
+HWE-392,Hate,Alawites,2.0,,Alawite,1.0,2.0,Marlene
+HWE-157,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-095,Normal,,,,,0.0,0.0,Marlene
+HWE-381,Normal,Several groups,,"Alawite, Druze, Kurds, Arabs, Sunnis, Christians, Bedouins / Tribes",Several groups,0.0,0.0,Marlene
+HWE-391,Normal,,,,,0.0,0.0,Marlene
+HWE-100,Offensive (not hate),,,,,0.0,1.0,Marlene
+HWE-400,Normal,,,,,0.0,0.0,Marlene
+HWE-251,Normal,,,,,0.0,0.0,Marlene
+HWE-209,Normal,Several groups,,"Druze, Kurds",Several groups,0.0,0.0,Marlene
+HWE-224,Hate,Sunnis,2.0,,Sunnis,1.0,2.0,Marlene
+HWE-163,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-352,Normal,Several groups,,"Druze, Sunnis, Christians",Several groups,0.0,0.0,Marlene
+HWE-090,Normal,Several groups,,"Arabs, Kurds",Several groups,0.0,0.0,Marlene
+HWE-326,Hate,Sunnis,0.0,,Sunnis,1.0,2.0,Marlene
+HWE-056,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-329,Normal,Several groups,,"Kurds, Women",Several groups,0.0,0.0,Marlene
+HWE-362,Normal,Several groups,,"Alawite, Druze",Several groups,0.0,0.0,Marlene
+HWE-167,Normal,Kurds,,,Kurds,0.0,0.0,Marlene
+HWE-116,Unsure,,,might be just news reporting or generalizing druze as terrorists,,,,Marlene
+HWE-284,Unsure,,,,,,,Marlene
+HWE-218,Normal,Bedouins / Tribes,,,Bedouins / Tribes,0.0,0.0,Marlene
+HWE-313,Normal,Several groups,,"Christians, Kurds, Druze, Alawite, Turkmen, Shias",Several groups,0.0,0.0,Marlene
+HWE-324,Offensive (not hate),,,criticises a political person,,0.0,1.0,Marlene
