@@ -40,8 +40,17 @@ def without_overlap(pool, held):
     return pool.loc[~pool.group.isin(held.group) & ~pool.dkey.isin(keys) & ~pool.context_key.isin(keys)].copy()
 
 
-def folds(df, scheme='binary', train_source='combined', k=K, seed=SEED):
-    """Yield (fold, train, validation, test), with balancing AFTER both splits."""
+def up_to_batch(df, max_batch):
+    """Learning curve: keep Phoenix rows labelled in batches <= max_batch (L-HSAB always kept)."""
+    if max_batch is None or 'batch' not in df:
+        return df
+    return df.loc[df.dataset_origin.ne('phoenix') | df.batch.le(max_batch)].copy()
+
+
+def folds(df, scheme='binary', train_source='combined', k=K, seed=SEED, max_batch=None):
+    """Yield (fold, train, validation, test), with balancing AFTER both splits.
+    max_batch limits training/validation rows to active-learning batches <= max_batch; the test
+    folds stay identical, so points on the learning curve are comparable."""
     if train_source not in TRAIN_SOURCES:
         raise ValueError(f'Unknown source: {train_source}')
     pool = labelled_pool(df, scheme)
@@ -49,7 +58,7 @@ def folds(df, scheme='binary', train_source='combined', k=K, seed=SEED):
     outer = StratifiedGroupKFold(n_splits=k, shuffle=True, random_state=seed)
     for i, (_, ti) in enumerate(outer.split(gold, gold.label_binary, groups=gold.group)):
         te = gold.iloc[ti].copy()
-        remaining = without_overlap(pool, te)
+        remaining = up_to_batch(without_overlap(pool, te), max_batch)
         candidates = gold[gold.sample_id.isin(remaining.sample_id)]
         inner = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=seed+i)
         _, vi = next(inner.split(candidates, candidates.label_binary, groups=candidates.group))

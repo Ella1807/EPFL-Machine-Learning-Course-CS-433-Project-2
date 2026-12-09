@@ -94,6 +94,8 @@ def main(a):
     hf_id = INITS.get(a.init, a.init)
     tok = AutoTokenizer.from_pretrained(hf_id)
     tag = f"{a.init.replace('/', '_')}_{a.tag}_{a.scheme}{'_ctx' if a.context else ''}_{a.train_source}"
+    if a.max_batch is not None:
+        tag += f"_upto{a.max_batch}"
     if a.folds is not None:
         tag += "_folds" + "-".join(map(str, a.folds))
     tag += "_seeds" + "-".join(map(str, a.seeds))
@@ -110,7 +112,7 @@ def main(a):
     per_fold_probs, log = [], []
     validation_mean = []
     validation_seed = {s: [] for s in a.seeds}
-    for fold, tr, va, te in folds(ds, a.scheme, a.train_source):
+    for fold, tr, va, te in folds(ds, a.scheme, a.train_source, max_batch=a.max_batch):
         if a.folds is not None and fold not in a.folds:
             continue
         y_tr, y_va = tr.y.values, va.y.values
@@ -212,4 +214,5 @@ if __name__ == "__main__":
                     help="phoenix | lhsab | combined | combined_full")
     ap.add_argument("--folds", type=int, nargs="+", help="run only these folds (default: all 5)")
     ap.add_argument("--save-model", action="store_true")
+    ap.add_argument("--max-batch", type=int, help="learning curve: train only on active-learning batches <= this")
     main(ap.parse_args())
