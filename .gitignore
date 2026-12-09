@@ -1,8 +1,3 @@
-# restricted data: real posts, possibly with names - never push
-data/
-annotation/
-results/errors_*.csv
-preds/
 checkpoints/
 models/
 __pycache__/
