@@ -1,0 +1,28 @@
+{
+  "reference": "final_v1",
+  "reference_config": {
+    "folds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "seed": 1,
+    "batch": 4,
+    "epochs": 6,
+    "lr": 2e-05,
+    "max_len": 128,
+    "tag": "final_v1",
+    "require_xpu": true,
+    "torch_version": "2.15.0+xpu",
+    "transformers_version": "4.57.6",
+    "train_source": "combined",
+    "effective_batch": 16,
+    "warmup_ratio": 0.1,
+    "context": false
+  },
+  "split_sha256": "92fb14b7886d8ff045c031171e6458a2b51edc30b8125e697931e7d04c41b7dd",
+  "raw_sha256": "6b3808f80408cb737b99349e74395ba198b270413abf75324e4306ca9c90c294",
+  "require_xpu": true
+}

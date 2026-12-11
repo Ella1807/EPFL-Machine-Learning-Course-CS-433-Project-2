@@ -1,0 +1,17 @@
+{
+  "init": "marbert",
+  "train_source": "combined",
+  "seeds": [
+    1
+  ],
+  "folds": [
+    0
+  ],
+  "tag": "gpu_test_v2",
+  "context": false,
+  "check_only": false,
+  "epochs": 1,
+  "lr": 2e-05,
+  "batch": 4,
+  "max_len": 128
+}

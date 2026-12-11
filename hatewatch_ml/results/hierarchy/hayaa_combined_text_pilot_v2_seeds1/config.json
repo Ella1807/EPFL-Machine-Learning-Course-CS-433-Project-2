@@ -1,0 +1,17 @@
+{
+  "init": "hayaa",
+  "train_source": "combined",
+  "seeds": [
+    1
+  ],
+  "folds": [
+    0
+  ],
+  "tag": "pilot_v2",
+  "context": false,
+  "check_only": false,
+  "epochs": 6,
+  "lr": 2e-05,
+  "batch": 16,
+  "max_len": 128
+}

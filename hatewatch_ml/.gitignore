@@ -1,4 +1,21 @@
+# Models and checkpoints
 checkpoints/
+checkpoint-*/
 models/
+*.safetensors
+pytorch_model.bin
+optimizer.pt
+scheduler.pt
+rng_state.pth
+*.ckpt
+
+# Python
 __pycache__/
+*.pyc
+
+# Archives
 *.zip
+
+# Local configuration
+.env
+.vscode/

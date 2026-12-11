@@ -125,6 +125,15 @@ def load_classifier(hf_id: str, **kw):
     no `model_type` (e.g. amitca71/marbertv2-levantine-incitement-detector).
     MARBERT and its fine-tuned versions are standard BERT-base models."""
     from transformers import AutoModelForSequenceClassification, BertConfig, BertForSequenceClassification
+    import torch
+
+    # Intel XPU: use the standard attention implementation and avoid Hub kernels.
+    # Leave CPU and CUDA loading unchanged.
+    if (not torch.cuda.is_available()
+            and hasattr(torch, "xpu") and torch.xpu.is_available()):
+        kw["attn_implementation"] = "eager"
+        print("Intel XPU: external kernels disabled; eager attention enabled.", flush=True)
+
     try:
         return AutoModelForSequenceClassification.from_pretrained(hf_id, **kw)
     except ValueError as e:

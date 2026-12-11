@@ -1,0 +1,15 @@
+{
+  "init": "marbert",
+  "train_source": "combined",
+  "seeds": [
+    1
+  ],
+  "folds": null,
+  "tag": "final_v1",
+  "context": false,
+  "check_only": false,
+  "epochs": 6,
+  "lr": 2e-05,
+  "batch": 4,
+  "max_len": 128
+}
