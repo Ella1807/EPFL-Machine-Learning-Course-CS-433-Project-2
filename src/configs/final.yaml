@@ -1,0 +1,17 @@
+# Train one deployment/demo model (not the held-out cross-validation score).
+task: final
+trainer:
+  init: hayaa
+  train_source: combined
+  context: false
+  seed: 1
+  epochs: 6
+  lr: 0.00002
+  batch: 16
+  max_len: 128
+  tune_threshold: false
+hydra:
+  run:
+    dir: outputs/train/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  job:
+    chdir: false

@@ -1,0 +1,17 @@
+# Reproduce the final grouped experiment at a new tag (avoids overwriting old runs).
+task: evaluation
+trainer:
+  folds: [0, 1, 2, 3, 4]
+  seed: 1
+  batch: 4
+  epochs: 6
+  lr: 0.00002
+  max_len: 128
+  tag: reproduction_v2_s1
+  require_xpu: false
+  max_batch: 0
+hydra:
+  run:
+    dir: outputs/train/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  job:
+    chdir: false

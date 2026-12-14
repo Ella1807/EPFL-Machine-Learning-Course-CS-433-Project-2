@@ -1,4 +1,27 @@
-checkpoints/
+# Trained models and checkpoints (download separately)
 models/
-__pycache__/
+checkpoints/
+/saved/
+**/checkpoint-*/
+*.safetensors
+pytorch_model.bin
+optimizer.pt
+scheduler.pt
+rng_state.pth
+*.ckpt
 *.zip
+# Python and development
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+.env
+.DS_Store
+.vscode/
+# Local demo inputs/outputs and run logs
+/demo_data/
+/outputs/
+/multirun/
+/logs/*
+!/logs/final_v2.log
