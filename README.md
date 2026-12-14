@@ -5,10 +5,12 @@ Fine-tunes Arabic BERT models (HAYAA, MARBERTv2) to detect hate speech in Syrian
 triage tool: rank new messages so that a human reviewer sees the most likely hate first, and track
 where hateful content concentrates.
 
-> The data contains real posts (names may remain) and is restricted to authorised project use.
-> Keep the repository private unless the data owner has explicitly approved public release. Do not commit
-> new posts, annotations, private predictions, credentials or model archives. Handle `data/`, `annotation/`,
-> `preds/` and row-level results with care.
+> The dataset contains publicly available social media posts collected
+> through Phoenix. Usernames and location metadata have been removed
+> to protect users' privacy. As the original messages may contain
+> sensitive or offensive content, the data should be handled responsibly.
+> Do not commit personal information, non-anonymized data, credentials
+> or model weights.
 
 ## Final result
 
