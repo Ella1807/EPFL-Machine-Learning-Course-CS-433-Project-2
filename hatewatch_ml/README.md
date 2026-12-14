@@ -105,9 +105,9 @@ python -m hwml.train_final --init hayaa             # one model on all labelled 
 python -m hwml.predict "message 1" "message 2"      # or --file messages.csv
 ```
 
-**Demo model** (HAYAA-init trained on all labelled data, ~650 MB, not in the repo): `hayaa_final.zip`
-on the team drive (ask the team for access); unzip it into `models/final/hayaa/`. Or retrain it with
-`python -m hwml.train_final --init hayaa` (a few minutes on a GPU).
+**Demo model** (HAYAA-init trained on all labelled data, ~620 MB, not in the repo): download
+`models.zip` from the team drive and unzip it inside `hatewatch_ml/` (it creates `models/final/hayaa/`).
+Or retrain it with `python -m hwml.train_final --init hayaa` (a few minutes on a GPU).
 It has seen every labelled message, so demonstrate it on new or unlabelled messages only.
 
 `threshold_optimization` without `--max-batch` reproduces the reference run `final_v1` (original 400
