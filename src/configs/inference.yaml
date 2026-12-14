@@ -1,0 +1,14 @@
+# Use existing trained weights; no training or Hub access is needed.
+inferencer:
+  from_pretrained: models/final/hayaa
+  device: auto
+  batch_size: 32
+  texts: []
+  input_file: null
+  text_column: text
+  output_file: null
+hydra:
+  run:
+    dir: outputs/inference/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  job:
+    chdir: false
