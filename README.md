@@ -184,10 +184,6 @@ The original implementation and options also remain available via
 
 Full reproduction workflow: [notebooks/HateWatch_final_run.ipynb](notebooks/HateWatch_final_run.ipynb).
 
-To regenerate the figures and LaTeX tables for the report, open
-[notebooks/HateWatch_report_figures.ipynb](notebooks/HateWatch_report_figures.ipynb).
-It reads the existing experiment outputs and writes to `results/report_figures/`; no model retraining is required.
-Set `GENERATE_APPENDIX = True` in the first code cell to include the optional appendix figures.
 On Kuma, pre-download the Hugging Face base models on the login node, then submit
 `mkdir -p logs; sbatch scripts/run_kuma.sh` from the root (Linux). The cluster script assumes your
 existing `~/venvs/hatewatch` environment and writes a separate reproduction report.
