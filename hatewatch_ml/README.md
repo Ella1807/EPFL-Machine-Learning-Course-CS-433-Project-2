@@ -1,92 +1,148 @@
-# HateWatch Syria: hate speech classifier (MARBERTv2)
+# HateWatch Syria: hate speech classifier for Syrian Arabic
 
-Fine-tunes MARBERTv2 on Syrian social media messages and compares it with simpler baselines,
-using **5-fold cross-validation on human-labelled messages**.
+Fine-tunes Arabic BERT models (HAYAA, MARBERTv2) to detect hate speech in Syrian social-media messages
+(Facebook and X), evaluated by **5-fold cross-validation on human-labelled messages**. The goal is a
+triage tool: rank new messages so that a human reviewer sees the most likely hate first, and track
+where hateful content concentrates.
 
-> **Restricted internal data.** `data/`, `annotation/` and `results/errors_*.csv` contain real posts
-> (names may remain). `.gitignore` keeps them out of GitHub; share only code, IDs and labels.
+> The data contains real posts (names may remain). Handle `data/`, `annotation/` and
+> `results/**/errors_*.csv` with care.
 
-## The data
+## Final result
 
-| Source (`source` column) | Rows | Labels |
+**HAYAA-init** (HAYAA weights fine-tuned on our data), hate vs not hate, threshold 0.5, 3 seeds averaged:
+
+| model | precision | recall | hate-F1 | 95% CI | false-alarm rate | PR-AUC |
+|---|---|---|---|---|---|---|
+| **HAYAA-init** | 0.670 | 0.670 | **0.670** | [0.58, 0.74] | 0.131 | 0.661 |
+| HAYAA-init + MARBERT (average) | 0.684 | 0.650 | 0.667 | [0.58, 0.74] | 0.119 | 0.644 |
+| MARBERTv2 | 0.577 | 0.560 | 0.569 | [0.48, 0.65] | 0.163 | 0.583 |
+| *Earlier references (Run 4, 336 messages):* | | | | | | |
+| HAYAA used as-is (no fine-tuning) | 0.519 | 0.808 | 0.632 | [0.56, 0.69] | 0.312 | 0.634 |
+| TF-IDF + logistic regression | 0.652 | 0.434 | 0.521 | [0.42, 0.61] | 0.097 | 0.603 |
+| Majority ("never hate") | 0 | 0 | 0 | – | 0 | – |
+
+Test set: 352 human-labelled messages (100 hate). Full report: `results/final/report.md`.
+
+**In one sentence:** fine-tuning clearly beats the baselines and halves the false alarms of the
+off-the-shelf model, but with ~300 Syrian training examples the model mostly detects insult vocabulary
+and identity words rather than who is targeted and the author's stance, so it needs a human reviewer.
+
+## Data
+
+| source | messages | labels | used for |
+|---|---|---|---|
+| **Phoenix** (our Facebook + X extraction, keyword searches for 5 groups: Alawites, Druze, Kurds, Bedouins/Tribes, Sunnis; comments come with their parent post) | 400 | human (one annotator), 5 categories + target group + incitement level 0–3 | training **and** testing |
+| **Active-learning batch 1** (new Phoenix extraction, 283 messages; 80 picked and labelled) | 80 | human | 16 random rows → test; 64 hard rows → training only |
+| **L-HSAB** (public Lebanese tweets, Levantine dialect, human-labelled) | 5,846 | normal / abusive / hate | training only |
+
+Labels: hate → 1; offensive and normal → 0; unsure and not usable are dropped.
+Per fold the model trains on ~1,100 messages (~290 Phoenix + ~840 L-HSAB, L-HSAB non-hate undersampled
+so hate is about half of training) and is tested on ~70 Phoenix messages.
+
+## Evaluation protocol
+
+- **Test set = human-labelled Phoenix messages only.** L-HSAB and active-learning rows picked
+  because the model was unsure are never tested on.
+- **5-fold cross-validation grouped by thread** (a post and its comments are always in the same fold;
+  duplicates and parent texts are blocked across folds). Every test message is predicted once, by a
+  model that never saw it.
+- Validation (early stopping) = ~54 human-labelled Phoenix messages per fold, outside the test fold.
+- **Threshold fixed at 0.5**: thresholds tuned on the small validation sets were unstable (0.05–0.95
+  across folds) and never beat 0.5.
+- 3 seeds; probabilities averaged; 95% bootstrap CIs on hate-F1 (overlapping CIs = no demonstrated
+  difference); breakdowns by platform, post/comment, searched group, annotated target and incitement level.
+
+## Experiments and findings
+
+| question | experiment | result |
 |---|---|---|
-| `workbook`: first export (Facebook + X) | 767 | AI labels |
-| `review400`: 42 new Facebook posts + newer AI labels for 358 workbook rows | 400 | AI labels, 5 categories |
-| `enriched`: 400 messages across 5 searched groups (Alawites, Druze, Kurds, Bedouins/Tribes, Sunnis); comments come with their parent post | 400 | AI labels for 255; **human labels from the annotator** |
+| Which base model? | `controlled_v2`, 3 seeds, 336 messages | HAYAA-init 0.677 ± 0.010 > ensemble 0.646 > MARBERT 0.597 |
+| Does Lebanese data help? | Phoenix only vs Phoenix + L-HSAB | yes: 0.618 → 0.677 (extra volume; AI labels gave a similar gain earlier) |
+| Tune the threshold? | 5 tuning objectives vs fixed 0.5 | no gain (0.663–0.674 vs 0.677) |
+| Also separate offensive from normal? | flat 3-class, hate-first, normal-first | hate-first = binary on hate; flat worse (0.607); offensive F1 ~0.35 |
+| Does active learning help? | `final_v2` with vs without batch 1, same test set | no measurable gain after one batch (0.670 → 0.635, CIs overlap); slightly more conservative |
 
-All labels use 5 categories: **hate / offensive / normal / unsure / not usable**. Models use:
+**Ethics: false-alarm rate by community** (share of non-hate messages flagged as hate, HAYAA-init):
 
-| 5 categories | binary (main task) | 3class |
-|---|---|---|
-| hate | 1 | 2 |
-| offensive | 0 | 1 |
-| normal | 0 | 0 |
-| unsure, not usable | not used | not used |
+| Alawites | Sunnis | Druze | Kurds | Bedouins / Tribes |
+|---|---|---|---|---|
+| 0.31 | 0.23 | 0.16 | 0.06 | 0.04 |
 
-A **human label always wins** over an AI label for the same message.
+Normal posts about Alawites are flagged 5–8× more often than posts about Kurds or Bedouins, in every
+model and run, while hate *targeting* Alawites has the lowest recall (0.50): the model reacts to the
+identity term, not to the attack. Comments (false alarms 0.28) and Facebook (0.20) are harder than
+posts (0.09) and X (0.07).
 
-## How evaluation works
+**Error analysis** (`results/final/errors_hayaa_no_AL.csv`, 33 false alarms, 33 misses):
+false alarms are mostly insults at individuals, reports or condemnations of violence against a
+community, and community members discussing their own group; misses are mostly derogatory terms in
+neutral news-like phrasing ("Nusayri"), tribal mobilisation hashtags, collective treason framing
+without slurs, dehumanising metaphors, and hate in religious discourse.
 
-- **Test set = every human-labelled message** with a usable label (currently 336, of which 99 are hate).
-- **5-fold cross-validation** (`hwml/cv.py`). The human-labelled messages are split into 5 folds with
-  the same share of hate in each, and a post and its comments always in the same fold. For each fold, a model is
-  trained on everything else (the other human labels + all AI-labelled messages, minus duplicates
-  and messages from the tested posts) and predicts the held-out fold. So every human-labelled message
-  is predicted exactly once, by a model that never saw it.
-- **Ablation, "do cheap AI labels help when human labels are scarce?":** `--train-source human` / `ai` trains on only one kind of label (`enriched` became identical to `human` once all 400 enriched messages were human-labelled).
-- **Validation** inside each fold (early stopping, decision threshold) uses 20% of the human-labelled
-  training posts.
-- **3 seeds per fold** for MARBERT; report the mean ± std, never the best seed.
-- **95% bootstrap CIs** on hate-F1, plus breakdowns by platform, searched group, annotated target and
-  incitement level, and the **false-alarm rate per community** (ethics check).
+## Limitations
 
-## Pipeline
+- One annotator (~5% self-disagreement on revisited rows); no inter-annotator agreement yet.
+- Small data: ~100 hate test messages, few per community (e.g. 6 Bedouin, 8 Kurdish targets), wide CIs.
+- The sample was searched with group keywords and is enriched in hate (~28%), so precision and
+  false alarms on a real feed will be worse.
+- One active-learning batch only.
 
-| Step | Command | GPU |
-|---|---|---|
-| 1. Merge + clean | `python -m hwml.prepare_data data/raw/HateWatch_Facebook_X_annotations.xlsx --review400 data/raw/HateWatch_5classes_400.xlsx --review200 data/raw/HateWatch_5classes_200.xlsx --enriched data/raw/HateWatch_400_hate_enriched_review.xlsx` | no |
-| 2. Annotation sheets | `python -m hwml.make_annotation_sheet --enriched <blind.xlsx> <review.xlsx>` | no |
-| 3. Human labels | `python -m hwml.merge_gold annotation/HateWatch_completed_400_Marlene.xlsx --name Marlene` | no |
-| 4a. Baselines | `python -m hwml.baselines majority` · `tfidf [--train-source human\|ai] [--scheme 3class]` | no |
-| 4b. Lexicon (hackathon prototype) | `python -m hwml.baselines lexicon --repo ../hatewatch --score-fn src.keywords:<fn>` | no |
-| 4c. Existing model as-is | `python -m hwml.zero_shot hayaa` | yes |
-| 5. Fine-tune | `python -m hwml.finetune [--train-source human\|ai] [--context --tag ctx] [--scheme 3class]` | yes |
-| 6. Compare | `python -m hwml.evaluate [--scheme 3class]` | no |
+## How to run
 
-Steps 1–3 and the TF-IDF baselines are already done in this folder. For the GPU steps use
-`HateWatch_MARBERT.ipynb` on gnoto (kernel **Python (hatewatch)**), or `sbatch run_kuma.sh` on Kuma
-(one-time setup instructions are at the top of the script). On Kuma keep the data in your home, not in
-`/work/cs-433`.
+Environment: `pip install -r requirements.txt` (GPU needed for training; tested on gnoto/CUDA and
+Intel XPU). Everything below is in `HateWatch_final_run.ipynb`.
 
-**When more messages are labelled,** rerun step 3 and then steps 4–6. The folds and training sets update
-automatically.
+```bash
+python -m hwml.prepare_combined                     # build data/processed/dataset_combined.csv
+for s in 1 2 3; do                                  # final cross-validated runs (~2 h on one GPU)
+  python -m hwml.threshold_optimization --max-batch 1 --seed $s --tag final_v2_s$s
+  python -m hwml.threshold_optimization --max-batch 0 --seed $s --tag final_v2_upto0_s$s
+done
+python -m hwml.report_combined --runs all=final_v2_s1,final_v2_s2,final_v2_s3 \
+                                      no_AL=final_v2_upto0_s1,final_v2_upto0_s2,final_v2_upto0_s3
+python -m hwml.train_final --init hayaa             # one model on all labelled data (demo)
+python -m hwml.predict "message 1" "message 2"      # or --file messages.csv
+```
 
-## Fine-tuning settings (`hwml/finetune.py`)
+**Demo model** (HAYAA-init trained on all labelled data, ~650 MB, not in the repo): `hayaa_final.zip`
+on the team drive (ask the team for access); unzip it into `models/final/hayaa/`. Or retrain it with
+`python -m hwml.train_final --init hayaa` (a few minutes on a GPU).
+It has seen every labelled message, so demonstrate it on new or unlabelled messages only.
 
-MARBERTv2 (`UBC-NLP/MARBERTv2`), max 128 tokens, AdamW, learning rate 2e-5 with 10% linear warmup then
-linear decay, weight decay 0.01, batch 16, up to 6 epochs with early stopping (patience 2, on validation
-macro-F1), class-weighted cross-entropy (weight = n / (k · n_class)), binary threshold tuned on
-validation (grid 0.05–0.95), fp16 on GPU, seeds 1/2/3.
+`threshold_optimization` without `--max-batch` reproduces the reference run `final_v1` (original 400
+only), on which `consolidate_experiments` (controlled_v2) depends.
 
-## Known limitations
-
-- One annotator so far: no inter-annotator agreement yet (`merge_gold` computes kappa once a second
-  person labels the same rows).
-- The enriched sample over-represents likely hate (~34% hate), so precision and false-alarm rates on
-  real data will be worse than reported.
-- Few hate examples per community (e.g. 4 targeting Kurds): per-group scores are indicative only.
-- The Levantine incitement model on Hugging Face uses a custom, undocumented format and is not used.
+Active-learning loop (`HateWatch_active_learning.ipynb`): `train_final` → `score_pool` →
+`select_batch` (20% random, rest committee disagreement / smallest margin, equal quota per group)
+→ annotator labels `annotation/active/al_batch<k>_blind.xlsx`, saves it as `al_batch<k>_filled.xlsx`
+→ `prepare_combined`.
 
 ## Files
 
 ```
-hwml/common.py                 paths, Arabic cleaning, label mapping, model loading
-hwml/prepare_data.py           step 1
-hwml/make_annotation_sheet.py  step 2 (Instructions, Codebook incl. incitement scale, Annotate, Progress)
-hwml/merge_gold.py             step 3 (+ AI vs human agreement, kappa between annotators)
-hwml/cv.py                     cross-validation folds shared by all models
-hwml/baselines.py              majority, TF-IDF + logistic regression, wrapper for the lexicon
-hwml/zero_shot.py              existing models used without training (HAYAA)
-hwml/finetune.py               MARBERTv2 fine-tuning
-hwml/evaluate.py               comparison, CIs, per-group breakdowns, error file
+hwml/prepare_combined.py         Phoenix + active-learning batches + L-HSAB -> dataset_combined.csv
+hwml/cv_combined.py              grouped 5-fold CV, Phoenix-only validation/test, balancing per fold
+hwml/balance_data.py             L-HSAB undersampling (training partition only)
+hwml/threshold_optimization.py   final training runs (final_v1, final_v2): MARBERT, HAYAA-init, ensemble
+hwml/consolidate_experiments.py  controlled_v2: extra seeds, Phoenix-only, hierarchy on final_v1 folds
+hwml/hierarchy.py                flat / hate-first / normal-first classifiers
+hwml/report_combined.py          final report: CIs, per-group false alarms, errors
+hwml/summarize_results.py        figures and LaTeX tables for final_v1 / controlled_v2
+hwml/finetune_combined.py        fine-tuning helpers (Enc, WeightedTrainer) used by the scripts above
+hwml/train_final.py              one model on all labelled data (active learning, demo)
+hwml/score_pool.py, select_batch.py   active learning
+hwml/predict.py                  demo: score new messages
+hwml/make_annotation_sheet.py, merge_gold.py   annotation workbooks, label import
+hwml/zero_shot.py                HAYAA used as-is (baseline; also a committee member in score_pool)
+hwml/baselines.py, cv.py         majority / TF-IDF baselines and the CV of the earlier pipeline
+                                 (kept in hwml/: zero_shot and score_pool import them)
+hwml/common.py                   paths, Arabic text cleaning, label mapping, model loading
+legacy/                          earlier pipeline (Runs 1-4, AI labels, gold.csv): prepare_data,
+                                 finetune, evaluate, ensemble, hybrid. Kept for the record; not
+                                 runnable from there. Results in docs/experiment_log.md.
 ```
+
+Results: `results/thresholds/final_v1/` (reference run), `results/controlled/controlled_v2/` (model
+selection), `results/thresholds/final_v2_*/` and `results/final/` (final numbers),
+`results/summary/` (figures and tables).

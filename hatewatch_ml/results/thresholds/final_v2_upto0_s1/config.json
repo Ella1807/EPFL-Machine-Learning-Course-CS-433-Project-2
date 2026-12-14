@@ -1,0 +1,23 @@
+{
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "seed": 1,
+  "batch": 4,
+  "epochs": 6,
+  "lr": 2e-05,
+  "max_len": 128,
+  "tag": "final_v2_upto0_s1",
+  "require_xpu": false,
+  "max_batch": 0,
+  "torch_version": "2.9.1+cu128",
+  "transformers_version": "5.24.1",
+  "train_source": "combined",
+  "effective_batch": 16,
+  "warmup_ratio": 0.1,
+  "context": false
+}

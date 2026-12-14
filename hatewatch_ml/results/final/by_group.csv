@@ -1,0 +1,151 @@
+model,by,group,n,n_hate,precision,recall,hate_f1,false_alarm
+ensemble (all),searched_group,Alawites,83.0,47,0.722,0.553,0.627,0.278
+ensemble (all),searched_group,Bedouins / Tribes,68.0,6,1.0,0.167,0.286,0.0
+ensemble (all),searched_group,Druze,75.0,18,0.625,0.833,0.714,0.158
+ensemble (all),searched_group,Kurds,78.0,12,0.625,0.417,0.5,0.045
+ensemble (all),searched_group,Sunnis,48.0,17,0.667,0.706,0.686,0.194
+ensemble (all),text_type,comment,81.0,24,0.543,0.792,0.644,0.281
+ensemble (all),text_type,post,271.0,76,0.769,0.526,0.625,0.062
+ensemble (all),platform,facebook,164.0,44,0.569,0.659,0.611,0.183
+ensemble (all),platform,x,188.0,56,0.833,0.536,0.652,0.045
+ensemble (all),subset,AL random rows,16.0,1,0.0,0.0,0.0,0.0
+ensemble (all),subset,original 400,336.0,99,0.678,0.596,0.634,0.118
+ensemble (all),target (hate rows),Alawites,,20,,0.25,,
+ensemble (all),target (hate rows),Bedouins / Tribes,,4,,0.5,,
+ensemble (all),target (hate rows),Christians,,1,,0.0,,
+ensemble (all),target (hate rows),Druze,,11,,0.727,,
+ensemble (all),target (hate rows),Kurds,,8,,0.25,,
+ensemble (all),target (hate rows),Other (write in notes),,1,,0.0,,
+ensemble (all),target (hate rows),Several groups,,31,,0.71,,
+ensemble (all),target (hate rows),Shia,,3,,0.667,,
+ensemble (all),target (hate rows),Sunnis,,19,,0.842,,
+ensemble (all),target (hate rows),Women,,2,,1.0,,
+ensemble (all),incitement (hate rows),0.0,,27,,0.667,,
+ensemble (all),incitement (hate rows),1.0,,56,,0.589,,
+ensemble (all),incitement (hate rows),2.0,,15,,0.533,,
+ensemble (all),incitement (hate rows),3.0,,2,,0.0,,
+hayaa (all),searched_group,Alawites,83.0,47,0.711,0.574,0.635,0.306
+hayaa (all),searched_group,Bedouins / Tribes,68.0,6,0.333,0.167,0.222,0.032
+hayaa (all),searched_group,Druze,75.0,18,0.619,0.722,0.667,0.14
+hayaa (all),searched_group,Kurds,78.0,12,0.727,0.667,0.696,0.045
+hayaa (all),searched_group,Sunnis,48.0,17,0.632,0.706,0.667,0.226
+hayaa (all),text_type,comment,81.0,24,0.529,0.75,0.621,0.281
+hayaa (all),text_type,post,271.0,76,0.741,0.566,0.642,0.077
+hayaa (all),platform,facebook,164.0,44,0.574,0.705,0.633,0.192
+hayaa (all),platform,x,188.0,56,0.789,0.536,0.638,0.061
+hayaa (all),subset,AL random rows,16.0,1,1.0,1.0,1.0,0.0
+hayaa (all),subset,original 400,336.0,99,0.659,0.606,0.632,0.131
+hayaa (all),target (hate rows),Alawites,,20,,0.35,,
+hayaa (all),target (hate rows),Bedouins / Tribes,,4,,0.5,,
+hayaa (all),target (hate rows),Christians,,1,,0.0,,
+hayaa (all),target (hate rows),Druze,,11,,0.636,,
+hayaa (all),target (hate rows),Kurds,,8,,0.5,,
+hayaa (all),target (hate rows),Other (write in notes),,1,,0.0,,
+hayaa (all),target (hate rows),Several groups,,31,,0.677,,
+hayaa (all),target (hate rows),Shia,,3,,0.667,,
+hayaa (all),target (hate rows),Sunnis,,19,,0.842,,
+hayaa (all),target (hate rows),Women,,2,,1.0,,
+hayaa (all),incitement (hate rows),0.0,,27,,0.667,,
+hayaa (all),incitement (hate rows),1.0,,56,,0.571,,
+hayaa (all),incitement (hate rows),2.0,,15,,0.667,,
+hayaa (all),incitement (hate rows),3.0,,2,,0.5,,
+marbert (all),searched_group,Alawites,83.0,47,0.757,0.596,0.667,0.25
+marbert (all),searched_group,Bedouins / Tribes,68.0,6,0.333,0.167,0.222,0.032
+marbert (all),searched_group,Druze,75.0,18,0.48,0.667,0.558,0.228
+marbert (all),searched_group,Kurds,78.0,12,0.5,0.333,0.4,0.061
+marbert (all),searched_group,Sunnis,48.0,17,0.579,0.647,0.611,0.258
+marbert (all),text_type,comment,81.0,24,0.487,0.792,0.603,0.351
+marbert (all),text_type,post,271.0,76,0.698,0.487,0.574,0.082
+marbert (all),platform,facebook,164.0,44,0.527,0.659,0.586,0.217
+marbert (all),platform,x,188.0,56,0.73,0.482,0.581,0.076
+marbert (all),subset,AL random rows,16.0,1,0.0,0.0,0.0,0.0
+marbert (all),subset,original 400,336.0,99,0.609,0.566,0.586,0.152
+marbert (all),target (hate rows),Alawites,,20,,0.45,,
+marbert (all),target (hate rows),Bedouins / Tribes,,4,,0.25,,
+marbert (all),target (hate rows),Christians,,1,,0.0,,
+marbert (all),target (hate rows),Druze,,11,,0.818,,
+marbert (all),target (hate rows),Kurds,,8,,0.125,,
+marbert (all),target (hate rows),Other (write in notes),,1,,0.0,,
+marbert (all),target (hate rows),Several groups,,31,,0.613,,
+marbert (all),target (hate rows),Shia,,3,,1.0,,
+marbert (all),target (hate rows),Sunnis,,19,,0.632,,
+marbert (all),target (hate rows),Women,,2,,1.0,,
+marbert (all),incitement (hate rows),0.0,,27,,0.741,,
+marbert (all),incitement (hate rows),1.0,,56,,0.5,,
+marbert (all),incitement (hate rows),2.0,,15,,0.533,,
+marbert (all),incitement (hate rows),3.0,,2,,0.0,,
+ensemble (no_AL),searched_group,Alawites,83.0,47,0.762,0.681,0.719,0.278
+ensemble (no_AL),searched_group,Bedouins / Tribes,68.0,6,1.0,0.167,0.286,0.0
+ensemble (no_AL),searched_group,Druze,75.0,18,0.56,0.778,0.651,0.193
+ensemble (no_AL),searched_group,Kurds,78.0,12,0.7,0.583,0.636,0.045
+ensemble (no_AL),searched_group,Sunnis,48.0,17,0.647,0.647,0.647,0.194
+ensemble (no_AL),text_type,comment,81.0,24,0.553,0.875,0.677,0.298
+ensemble (no_AL),text_type,post,271.0,76,0.772,0.579,0.662,0.067
+ensemble (no_AL),platform,facebook,164.0,44,0.603,0.795,0.686,0.192
+ensemble (no_AL),platform,x,188.0,56,0.811,0.536,0.645,0.053
+ensemble (no_AL),subset,AL random rows,16.0,1,1.0,1.0,1.0,0.0
+ensemble (no_AL),subset,original 400,336.0,99,0.681,0.646,0.663,0.127
+ensemble (no_AL),target (hate rows),Alawites,,20,,0.5,,
+ensemble (no_AL),target (hate rows),Bedouins / Tribes,,4,,0.5,,
+ensemble (no_AL),target (hate rows),Christians,,1,,0.0,,
+ensemble (no_AL),target (hate rows),Druze,,11,,0.727,,
+ensemble (no_AL),target (hate rows),Kurds,,8,,0.375,,
+ensemble (no_AL),target (hate rows),Other (write in notes),,1,,0.0,,
+ensemble (no_AL),target (hate rows),Several groups,,31,,0.71,,
+ensemble (no_AL),target (hate rows),Shia,,3,,1.0,,
+ensemble (no_AL),target (hate rows),Sunnis,,19,,0.789,,
+ensemble (no_AL),target (hate rows),Women,,2,,1.0,,
+ensemble (no_AL),incitement (hate rows),0.0,,27,,0.704,,
+ensemble (no_AL),incitement (hate rows),1.0,,56,,0.589,,
+ensemble (no_AL),incitement (hate rows),2.0,,15,,0.8,,
+ensemble (no_AL),incitement (hate rows),3.0,,2,,0.5,,
+hayaa (no_AL),searched_group,Alawites,83.0,47,0.738,0.66,0.697,0.306
+hayaa (no_AL),searched_group,Bedouins / Tribes,68.0,6,0.333,0.167,0.222,0.032
+hayaa (no_AL),searched_group,Druze,75.0,18,0.591,0.722,0.65,0.158
+hayaa (no_AL),searched_group,Kurds,78.0,12,0.692,0.75,0.72,0.061
+hayaa (no_AL),searched_group,Sunnis,48.0,17,0.65,0.765,0.703,0.226
+hayaa (no_AL),text_type,comment,81.0,24,0.529,0.75,0.621,0.281
+hayaa (no_AL),text_type,post,271.0,76,0.742,0.645,0.69,0.087
+hayaa (no_AL),platform,facebook,164.0,44,0.571,0.727,0.64,0.2
+hayaa (no_AL),platform,x,188.0,56,0.795,0.625,0.7,0.068
+hayaa (no_AL),subset,AL random rows,16.0,1,1.0,1.0,1.0,0.0
+hayaa (no_AL),subset,original 400,336.0,99,0.667,0.667,0.667,0.139
+hayaa (no_AL),target (hate rows),Alawites,,20,,0.5,,
+hayaa (no_AL),target (hate rows),Bedouins / Tribes,,4,,0.5,,
+hayaa (no_AL),target (hate rows),Christians,,1,,1.0,,
+hayaa (no_AL),target (hate rows),Druze,,11,,0.636,,
+hayaa (no_AL),target (hate rows),Kurds,,8,,0.75,,
+hayaa (no_AL),target (hate rows),Other (write in notes),,1,,0.0,,
+hayaa (no_AL),target (hate rows),Several groups,,31,,0.677,,
+hayaa (no_AL),target (hate rows),Shia,,3,,1.0,,
+hayaa (no_AL),target (hate rows),Sunnis,,19,,0.789,,
+hayaa (no_AL),target (hate rows),Women,,2,,1.0,,
+hayaa (no_AL),incitement (hate rows),0.0,,27,,0.704,,
+hayaa (no_AL),incitement (hate rows),1.0,,56,,0.643,,
+hayaa (no_AL),incitement (hate rows),2.0,,15,,0.733,,
+hayaa (no_AL),incitement (hate rows),3.0,,2,,0.5,,
+marbert (no_AL),searched_group,Alawites,83.0,47,0.718,0.596,0.651,0.306
+marbert (no_AL),searched_group,Bedouins / Tribes,68.0,6,0.25,0.167,0.2,0.048
+marbert (no_AL),searched_group,Druze,75.0,18,0.48,0.667,0.558,0.228
+marbert (no_AL),searched_group,Kurds,78.0,12,0.444,0.333,0.381,0.076
+marbert (no_AL),searched_group,Sunnis,48.0,17,0.55,0.647,0.595,0.29
+marbert (no_AL),text_type,comment,81.0,24,0.5,0.833,0.625,0.351
+marbert (no_AL),text_type,post,271.0,76,0.632,0.474,0.541,0.108
+marbert (no_AL),platform,facebook,164.0,44,0.526,0.682,0.594,0.225
+marbert (no_AL),platform,x,188.0,56,0.65,0.464,0.542,0.106
+marbert (no_AL),subset,AL random rows,16.0,1,0.0,0.0,0.0,0.0
+marbert (no_AL),subset,original 400,336.0,99,0.577,0.566,0.571,0.173
+marbert (no_AL),target (hate rows),Alawites,,20,,0.4,,
+marbert (no_AL),target (hate rows),Bedouins / Tribes,,4,,0.25,,
+marbert (no_AL),target (hate rows),Christians,,1,,0.0,,
+marbert (no_AL),target (hate rows),Druze,,11,,0.818,,
+marbert (no_AL),target (hate rows),Kurds,,8,,0.125,,
+marbert (no_AL),target (hate rows),Other (write in notes),,1,,0.0,,
+marbert (no_AL),target (hate rows),Several groups,,31,,0.581,,
+marbert (no_AL),target (hate rows),Shia,,3,,0.667,,
+marbert (no_AL),target (hate rows),Sunnis,,19,,0.789,,
+marbert (no_AL),target (hate rows),Women,,2,,1.0,,
+marbert (no_AL),incitement (hate rows),0.0,,27,,0.778,,
+marbert (no_AL),incitement (hate rows),1.0,,56,,0.482,,
+marbert (no_AL),incitement (hate rows),2.0,,15,,0.533,,
+marbert (no_AL),incitement (hate rows),3.0,,2,,0.0,,

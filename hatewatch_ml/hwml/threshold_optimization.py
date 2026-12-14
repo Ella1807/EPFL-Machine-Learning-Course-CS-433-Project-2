@@ -3,6 +3,7 @@ import argparse
 import gc
 import json
 import math
+import shutil
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -34,7 +35,9 @@ def train(tr, va, te, model_name, fold, a, out):
     args = TrainingArguments(
         output_dir=str(ck), learning_rate=a.lr, num_train_epochs=a.epochs,
         per_device_train_batch_size=a.batch, per_device_eval_batch_size=8,
-        gradient_accumulation_steps=16//a.batch, warmup_ratio=0.1,
+        gradient_accumulation_steps=16//a.batch,
+        # = warmup_ratio=0.1 as computed by transformers 4.57 (newer versions dropped warmup_ratio)
+        warmup_steps=math.ceil(0.1*a.epochs*max(math.ceil(len(dt)/a.batch)//(16//a.batch),1)),
         weight_decay=.01, eval_strategy="epoch", save_strategy="epoch",
         save_total_limit=1, load_best_model_at_end=True,
         metric_for_best_model="macro_f1", greater_is_better=True,
@@ -50,6 +53,7 @@ def train(tr, va, te, model_name, fold, a, out):
     pv = softmax(trainer.predict(dv).predictions)[:,1]
     pt = softmax(trainer.predict(de).predictions)[:,1]
     del trainer, model
+    shutil.rmtree(ck, ignore_errors=True)  # only the probabilities are kept; checkpoints are ~1-2 GB each
     gc.collect()
     if torch.cuda.is_available(): torch.cuda.empty_cache()
     elif hasattr(torch,"xpu") and torch.xpu.is_available(): torch.xpu.empty_cache()
@@ -93,19 +97,21 @@ def main():
     ap.add_argument("--max-len",type=int,default=128)
     ap.add_argument("--tag",default="final_v1")
     ap.add_argument("--require-xpu",action="store_true")
+    ap.add_argument("--max-batch",type=int,help="use active-learning batches <= k (test = original 400 + all "
+                    "random AL rows). Omit to reproduce final_v1 (original 400 only)")
     a=ap.parse_args()
     out=ROOT/"results"/"thresholds"/a.tag
     out.mkdir(parents=True,exist_ok=True)
-    config=dict(vars(a),torch_version=torch.__version__,transformers_version=transformers.__version__,
+    config=dict({k:v for k,v in vars(a).items() if not (k=="max_batch" and v is None)},torch_version=torch.__version__,transformers_version=transformers.__version__,
                 train_source="combined",effective_batch=16,warmup_ratio=.1,context=False)
     cfg=out/"config.json"
     if cfg.exists() and json.loads(cfg.read_text())!=config:
         raise ValueError("Different configuration already exists; choose a new tag.")
     cfg.write_text(json.dumps(config,indent=2))
     ds=load_dataset()
-    if "batch" in ds: ds=ds[ds.dataset_origin.ne("phoenix") | ds.batch.eq(0)].copy()
+    if a.max_batch is None and "batch" in ds: ds=ds[ds.dataset_origin.ne("phoenix") | ds.batch.eq(0)].copy()
     summaries=[]; predictions=[]; raw=[]; split_rows=[]
-    for f,tr,va,te in folds(ds,"3class","combined"):
+    for f,tr,va,te in folds(ds,"3class","combined",max_batch=a.max_batch):
         if f not in a.folds: continue
         for part,df in [("train",tr),("val",va),("test",te)]:
             split_rows.append(df[["sample_id","y"]].assign(fold=f,split=part))
