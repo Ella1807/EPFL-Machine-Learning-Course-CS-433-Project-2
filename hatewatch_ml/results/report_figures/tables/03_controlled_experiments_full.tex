@@ -1,0 +1,37 @@
+\begin{table*}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Controlled comparisons on the original evaluation folds; differences in mean fold hate-F1.}
+\label{tab:controlled_full}
+\begin{tabular}{lrrrrrr}
+\toprule
+Experiment & Reference & Alternative & F1 ref. & F1 alt. & Delta & Basis \\
+\midrule
+L-HSAB / HAYAA-init & Phoenix & Combined & 0.618 & 0.666 & 0.048 & Seed 1 \\
+L-HSAB / Ensemble & Phoenix & Combined & 0.623 & 0.642 & 0.019 & Seed 1 \\
+L-HSAB / MARBERTv2 & Phoenix & Combined & 0.537 & 0.608 & 0.072 & Seed 1 \\
+Threshold / HAYAA-init & Fixed 0.5 & f1 & 0.677 & 0.670 & -0.008 & 3 seeds \\
+Threshold / HAYAA-init & Fixed 0.5 & balanced & 0.677 & 0.674 & -0.003 & 3 seeds \\
+Threshold / HAYAA-init & Fixed 0.5 & cost\_1.25 & 0.677 & 0.670 & -0.008 & 3 seeds \\
+Threshold / HAYAA-init & Fixed 0.5 & cost\_1.5 & 0.677 & 0.670 & -0.008 & 3 seeds \\
+Threshold / HAYAA-init & Fixed 0.5 & cost\_2 & 0.677 & 0.663 & -0.014 & 3 seeds \\
+Threshold / Ensemble & Fixed 0.5 & f1 & 0.646 & 0.664 & 0.018 & 3 seeds \\
+Threshold / Ensemble & Fixed 0.5 & balanced & 0.646 & 0.681 & 0.036 & 3 seeds \\
+Threshold / Ensemble & Fixed 0.5 & cost\_1.25 & 0.646 & 0.668 & 0.022 & 3 seeds \\
+Threshold / Ensemble & Fixed 0.5 & cost\_1.5 & 0.646 & 0.646 & 0.000 & 3 seeds \\
+Threshold / Ensemble & Fixed 0.5 & cost\_2 & 0.646 & 0.599 & -0.046 & 3 seeds \\
+Threshold / MARBERTv2 & Fixed 0.5 & f1 & 0.597 & 0.609 & 0.013 & 3 seeds \\
+Threshold / MARBERTv2 & Fixed 0.5 & balanced & 0.597 & 0.614 & 0.017 & 3 seeds \\
+Threshold / MARBERTv2 & Fixed 0.5 & cost\_1.25 & 0.597 & 0.603 & 0.006 & 3 seeds \\
+Threshold / MARBERTv2 & Fixed 0.5 & cost\_1.5 & 0.597 & 0.599 & 0.002 & 3 seeds \\
+Threshold / MARBERTv2 & Fixed 0.5 & cost\_2 & 0.597 & 0.592 & -0.005 & 3 seeds \\
+Strategy / HAYAA-init & Binary & flat & 0.666 & 0.607 & -0.059 & Seed 1 \\
+Strategy / HAYAA-init & Binary & hate\_first & 0.666 & 0.666 & 0.000 & Seed 1 \\
+Strategy / HAYAA-init & Binary & normal\_first & 0.666 & 0.639 & -0.027 & Seed 1 \\
+Strategy / MARBERTv2 & Binary & flat & 0.608 & 0.584 & -0.024 & Seed 1 \\
+Strategy / MARBERTv2 & Binary & hate\_first & 0.608 & 0.608 & 0.000 & Seed 1 \\
+Strategy / MARBERTv2 & Binary & normal\_first & 0.608 & 0.554 & -0.054 & Seed 1 \\
+\bottomrule
+\end{tabular}
+\end{table*}

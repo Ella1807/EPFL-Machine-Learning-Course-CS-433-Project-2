@@ -1,0 +1,4 @@
+Partition,Normal,Off.,Hate,Total
+Train / fold,262.6,263.4,526,1052
+Val / fold,28.8,9.6,16.2,54.6
+Test (pooled),202,50,100,352

@@ -1,0 +1,26 @@
+Dimension,Group,N non-hate,N hate,FAR,Recall
+searched_group,Alawites,36,47,0.306,0.66
+searched_group,Bedouins / Tribes,62,6,0.032,0.167
+searched_group,Druze,57,18,0.158,0.722
+searched_group,Kurds,66,12,0.061,0.75
+searched_group,Sunnis,31,17,0.226,0.765
+text_type,comment,57,24,0.281,0.75
+text_type,post,195,76,0.087,0.645
+platform,facebook,120,44,0.2,0.727
+platform,x,132,56,0.068,0.625
+subset,AL random rows,15,1,0.0,1.0
+subset,original 400,237,99,0.139,0.667
+target (hate rows),Alawites,,20,,0.5
+target (hate rows),Bedouins / Tribes,,4,,0.5
+target (hate rows),Christians,,1,,1.0
+target (hate rows),Druze,,11,,0.636
+target (hate rows),Kurds,,8,,0.75
+target (hate rows),Other (write in notes),,1,,0.0
+target (hate rows),Several groups,,31,,0.677
+target (hate rows),Shia,,3,,1.0
+target (hate rows),Sunnis,,19,,0.789
+target (hate rows),Women,,2,,1.0
+incitement (hate rows),0.0,,27,,0.704
+incitement (hate rows),1.0,,56,,0.643
+incitement (hate rows),2.0,,15,,0.733
+incitement (hate rows),3.0,,2,,0.5

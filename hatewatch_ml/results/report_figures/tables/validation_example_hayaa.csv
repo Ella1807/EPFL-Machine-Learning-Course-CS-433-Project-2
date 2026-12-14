@@ -1,0 +1,5 @@
+epoch,eval_loss,eval_macro_f1,model,fold
+1.0,0.7837,0.6062,HAYAA-init,0
+2.0,1.042,0.6199,HAYAA-init,0
+3.0,1.987,0.6062,HAYAA-init,0
+4.0,2.414,0.6062,HAYAA-init,0

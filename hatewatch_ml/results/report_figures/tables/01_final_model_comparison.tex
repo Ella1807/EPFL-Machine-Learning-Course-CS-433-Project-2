@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\caption{Final binary classification on 352 held-out Phoenix messages (100 hate); no AL batch in training; three seeds averaged, threshold 0.5. F1 intervals use message bootstrap.}
+\label{tab:final_models}
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Prec. & Rec. & F1 & 95\% CI & FAR & AP \\
+\midrule
+HAYAA-init & 0.670 & 0.670 & 0.670 & [0.58, 0.74] & 0.131 & 0.661 \\
+Ensemble & 0.684 & 0.650 & 0.667 & [0.58, 0.74] & 0.119 & 0.644 \\
+MARBERTv2 & 0.577 & 0.560 & 0.569 & [0.48, 0.65] & 0.163 & 0.583 \\
+\bottomrule
+\end{tabular}
+\end{table}

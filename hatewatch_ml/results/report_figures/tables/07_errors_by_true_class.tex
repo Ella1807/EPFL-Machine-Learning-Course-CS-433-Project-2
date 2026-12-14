@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Predicted-hate rate by true label; false alarm rate for normal/offensive, recall for hate.}
+\label{tab:errors_true_class}
+\begin{tabular}{lrrrr}
+\toprule
+Model & True class & N & Pred. hate & Rate \\
+\midrule
+HAYAA-init & Normal & 202 & 16 & 0.079 \\
+HAYAA-init & Offensive & 50 & 17 & 0.340 \\
+HAYAA-init & Hate & 100 & 67 & 0.670 \\
+Ensemble & Normal & 202 & 12 & 0.059 \\
+Ensemble & Offensive & 50 & 18 & 0.360 \\
+Ensemble & Hate & 100 & 65 & 0.650 \\
+MARBERTv2 & Normal & 202 & 18 & 0.089 \\
+MARBERTv2 & Offensive & 50 & 23 & 0.460 \\
+MARBERTv2 & Hate & 100 & 56 & 0.560 \\
+\bottomrule
+\end{tabular}
+\end{table}

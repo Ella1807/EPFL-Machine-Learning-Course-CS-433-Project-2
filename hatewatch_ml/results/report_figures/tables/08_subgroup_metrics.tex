@@ -1,0 +1,38 @@
+\begin{table*}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{HAYAA-init, no AL training batch; denominators shown for each conditional rate.}
+\label{tab:subgroups}
+\begin{tabular}{lrrrrr}
+\toprule
+Dimension & Group & N non-hate & N hate & FAR & Recall \\
+\midrule
+searched\_group & Alawites & 36 & 47 & 0.306 & 0.660 \\
+searched\_group & Bedouins / Tribes & 62 & 6 & 0.032 & 0.167 \\
+searched\_group & Druze & 57 & 18 & 0.158 & 0.722 \\
+searched\_group & Kurds & 66 & 12 & 0.061 & 0.750 \\
+searched\_group & Sunnis & 31 & 17 & 0.226 & 0.765 \\
+text\_type & comment & 57 & 24 & 0.281 & 0.750 \\
+text\_type & post & 195 & 76 & 0.087 & 0.645 \\
+platform & facebook & 120 & 44 & 0.200 & 0.727 \\
+platform & x & 132 & 56 & 0.068 & 0.625 \\
+subset & AL random rows & 15 & 1 & 0.000 & 1.000 \\
+subset & original 400 & 237 & 99 & 0.139 & 0.667 \\
+target (hate rows) & Alawites & -- & 20 & -- & 0.500 \\
+target (hate rows) & Bedouins / Tribes & -- & 4 & -- & 0.500 \\
+target (hate rows) & Christians & -- & 1 & -- & 1.000 \\
+target (hate rows) & Druze & -- & 11 & -- & 0.636 \\
+target (hate rows) & Kurds & -- & 8 & -- & 0.750 \\
+target (hate rows) & Other (write in notes) & -- & 1 & -- & 0.000 \\
+target (hate rows) & Several groups & -- & 31 & -- & 0.677 \\
+target (hate rows) & Shia & -- & 3 & -- & 1.000 \\
+target (hate rows) & Sunnis & -- & 19 & -- & 0.789 \\
+target (hate rows) & Women & -- & 2 & -- & 1.000 \\
+incitement (hate rows) & 0.0 & -- & 27 & -- & 0.704 \\
+incitement (hate rows) & 1.0 & -- & 56 & -- & 0.643 \\
+incitement (hate rows) & 2.0 & -- & 15 & -- & 0.733 \\
+incitement (hate rows) & 3.0 & -- & 2 & -- & 0.500 \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,31 @@
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Mean fold metrics, averaged across three seeds; controlled experiment.}
+\label{tab:threshold_objectives}
+\begin{tabular}{lrrrr}
+\toprule
+Model & Objective & F1 & FAR & Miss \\
+\midrule
+Ensemble & balanced & 0.681 & 0.197 & 0.241 \\
+Ensemble & cost\_1.25 & 0.668 & 0.183 & 0.275 \\
+Ensemble & cost\_1.5 & 0.646 & 0.152 & 0.341 \\
+Ensemble & cost\_2 & 0.599 & 0.120 & 0.427 \\
+Ensemble & f1 & 0.664 & 0.181 & 0.286 \\
+Ensemble & fixed & 0.646 & 0.155 & 0.335 \\
+HAYAA-init & balanced & 0.674 & 0.172 & 0.283 \\
+HAYAA-init & cost\_1.25 & 0.670 & 0.160 & 0.301 \\
+HAYAA-init & cost\_1.5 & 0.670 & 0.160 & 0.301 \\
+HAYAA-init & cost\_2 & 0.663 & 0.153 & 0.321 \\
+HAYAA-init & f1 & 0.670 & 0.160 & 0.301 \\
+HAYAA-init & fixed & 0.677 & 0.161 & 0.292 \\
+MARBERTv2 & balanced & 0.614 & 0.222 & 0.316 \\
+MARBERTv2 & cost\_1.25 & 0.603 & 0.165 & 0.385 \\
+MARBERTv2 & cost\_1.5 & 0.599 & 0.159 & 0.399 \\
+MARBERTv2 & cost\_2 & 0.592 & 0.146 & 0.411 \\
+MARBERTv2 & f1 & 0.609 & 0.219 & 0.323 \\
+MARBERTv2 & fixed & 0.597 & 0.171 & 0.383 \\
+\bottomrule
+\end{tabular}
+\end{table}

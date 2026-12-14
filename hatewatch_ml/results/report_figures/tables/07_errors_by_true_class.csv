@@ -1,0 +1,10 @@
+Model,True class,N,Pred. hate,Rate
+HAYAA-init,Normal,202,16,0.07920792079207921
+HAYAA-init,Offensive,50,17,0.34
+HAYAA-init,Hate,100,67,0.67
+Ensemble,Normal,202,12,0.0594059405940594
+Ensemble,Offensive,50,18,0.36
+Ensemble,Hate,100,65,0.65
+MARBERTv2,Normal,202,18,0.0891089108910891
+MARBERTv2,Offensive,50,23,0.46
+MARBERTv2,Hate,100,56,0.56

@@ -1,0 +1,19 @@
+\begin{table*}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Active-learning comparison on the same 352 test messages; pooled predictions over three seeds.}
+\label{tab:active_learning}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Model & Batch & Prec. & Rec. & F1 & FAR & Miss & AP \\
+\midrule
+HAYAA-init & Without AL & 0.670 & 0.670 & 0.670 & 0.131 & 0.330 & 0.661 \\
+Ensemble & Without AL & 0.684 & 0.650 & 0.667 & 0.119 & 0.350 & 0.644 \\
+MARBERTv2 & Without AL & 0.577 & 0.560 & 0.569 & 0.163 & 0.440 & 0.583 \\
+HAYAA-init & With AL & 0.663 & 0.610 & 0.635 & 0.123 & 0.390 & 0.640 \\
+Ensemble & With AL & 0.678 & 0.590 & 0.631 & 0.111 & 0.410 & 0.623 \\
+MARBERTv2 & With AL & 0.609 & 0.560 & 0.583 & 0.143 & 0.440 & 0.544 \\
+\bottomrule
+\end{tabular}
+\end{table*}

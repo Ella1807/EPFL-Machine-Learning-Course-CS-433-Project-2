@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Mean fold metrics for classification strategies, seed 1; controlled experiment.}
+\label{tab:classification_strategies}
+\begin{tabular}{lrrrr}
+\toprule
+Model & Strategy & Hate F1 & Macro F1 & Off. F1 \\
+\midrule
+HAYAA-init & binary & 0.666 & -- & -- \\
+HAYAA-init & flat & 0.607 & 0.598 & 0.348 \\
+HAYAA-init & hate\_first & 0.666 & 0.620 & 0.348 \\
+HAYAA-init & normal\_first & 0.639 & 0.600 & 0.322 \\
+MARBERTv2 & binary & 0.608 & -- & -- \\
+MARBERTv2 & flat & 0.584 & 0.597 & 0.401 \\
+MARBERTv2 & hate\_first & 0.608 & 0.627 & 0.443 \\
+MARBERTv2 & normal\_first & 0.554 & 0.530 & 0.225 \\
+\bottomrule
+\end{tabular}
+\end{table}
