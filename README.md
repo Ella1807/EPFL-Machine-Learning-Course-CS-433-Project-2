@@ -88,7 +88,7 @@ Open `notebooks/HateWatch_demo.ipynb` and select **Python (hatewatch)** as the k
 The model predicts hate versus non-hate. Non-hate includes both normal and offensive messages. Scores are model probabilities, not guarantees; human review is required.
 
 The single HAYAA deployment checkpoint is produced by `train_final` using the labelled pool and an internal
-validation split. It **is not** the exact three-seed out-of-fold model behind the 0.670 result above; check
+validation split. It **is not** the exact three-seed out-of-fold model behind the 0.670 result in Section 8; check
 `meta.json` for its training settings. Demo on fresh messages only. The binary checkpoint cannot distinguish
 normal from offensive non-hate messages. Scores are model probabilities, not guarantees or independently
 calibrated measures of confidence. Human review is required, especially for ambiguous or high-risk content.
@@ -110,7 +110,75 @@ python -m src.model.predict "الله يحمي سوريا"
 python -m src.model.predict --file demo_data/messages.csv
 ```
 
-## 3. Training and reproducing the experiments (optional)
+## 3. Fine-tune with newly labelled data
+
+Use this workflow when new human annotations become available. Unlabelled messages can be scored with the demo, but cannot directly be used for supervised fine-tuning.
+
+### Step 1 — Prepare the new annotations
+
+Keep a backup of the original datasets. Use the existing Phoenix annotation files in `annotation/` and source files in `data/` as examples of the expected schema. Preserve message IDs, parent-post context and thread identifiers where available. Use the same label definitions: hate = 1, normal/offensive = 0; exclude unsure and unusable examples. Do not add private data to GitHub.
+
+### Step 2 — Integrate the new data
+
+For new Phoenix batches, follow `notebooks/HateWatch_active_learning.ipynb` and inspect `src/datasets/prepare_combined.py` to identify the expected input paths and columns. Adapt the loader if the new batch uses a different schema or is not already registered. Simply copying a CSV into `data/` does not guarantee that it will be included.
+
+Once the new inputs are connected, rebuild the processed dataset:
+
+```bash
+python -m src.datasets.prepare_combined
+```
+
+Check the processed row counts, class balance and inclusion of the new IDs before training. Keep an independent human-labelled test set; do not let duplicate messages or threads cross splits. Keep uncertainty-selected active-learning examples out of the representative test set.
+
+### Step 3 — Fine-tune a model
+
+Back up `models/final/hayaa/` first. To retrain using the HAYAA initialisation and the updated dataset, use the existing training entry point:
+
+```bash
+python train.py -cn final trainer.init=hayaa
+```
+
+Inspect the final Hydra configuration in `src/configs/` and the training implementation in `src/trainer/` to confirm which processed data and active-learning batches are included. The command above starts from the configured HAYAA initialisation; it is not a documented command for continuing from our saved deployment checkpoint.
+
+If you specifically want to continue fine-tuning our saved weights, adapt the model-loading configuration or implementation to initialise both the model and tokenizer from the local `models/final/hayaa/` directory. Keep the binary label mapping unchanged and save the new checkpoint to a different directory. This warm-start workflow requires a code/configuration check and is not currently documented as a supported command-line option.
+
+### Step 4 — Evaluate and deploy
+
+Compare the new model with the original on the same untouched test set using hate precision, recall, F1, false-alarm rate and PR-AUC. Check performance across relevant communities and platforms. If the new model is suitable, point the demo at its checkpoint (or replace the default checkpoint after backing it up) and follow Section 2. Do not assume the original threshold of 0.5 remains optimal; validate any change on separate validation data.
+
+## 4. Adapt the pipeline to another language (e.g. Ukrainian)
+
+The repository can serve as a starting point for another language, but the current models and data preparation are designed for Syrian Arabic. This is an adaptation guide, not an already implemented or tested Ukrainian pipeline.
+
+### Step 1 — Choose a pretrained model
+
+Select a Hugging Face model that supports the target language, for example `FacebookAI/xlm-roberta-base` (multilingual, including Ukrainian), or a suitable Ukrainian-specific encoder. A general pretrained encoder needs a binary classification head and supervised fine-tuning; it is not automatically a hate-speech detector.
+
+Inspect `src/model/` and `src/configs/` to register the new model identifier, load its matching tokenizer and configure two output labels. Do not reuse Arabic HAYAA weights as the default for Ukrainian.
+
+### Step 2 — Prepare language-specific data
+
+Collect representative messages and obtain human annotations from people familiar with the language and local context. Define hate versus non-hate consistently, and retain thread IDs and parent context when available. Adapt `src/datasets/` to read the new dataset instead of Phoenix and L-HSAB. Do not mix in the Arabic datasets by default.
+
+### Step 3 — Adapt preprocessing and training
+
+| Component | What to change |
+|---|---|
+| `src/datasets/` | Input files, schema, labels and dataset-specific balancing |
+| `src/transforms/` and `src/utils/` | Disable Arabic-specific cleaning and check language-dependent processing |
+| `src/model/` | Model identifier, tokenizer, classification head and label mapping |
+| `src/configs/` | Dataset/model settings, hyperparameters and output paths |
+| `src/trainer/` | Check model initialisation, data selection and any hard-coded Arabic assumptions |
+| `src/metrics/` | Adapt community/platform breakdowns; retain general binary metrics |
+| `notebooks/HateWatch_demo.ipynb` | Checkpoint path, example messages and preprocessing |
+
+Reuse the existing training entry point and grouped cross-validation logic after adapting the configuration and loaders. Save the new model and results separately from the Syrian Arabic experiments. There is no verified one-command language switch in the current README.
+
+### Step 4 — Evaluate and use the new model
+
+Evaluate on held-out, human-labelled messages in the target language. Compare candidate models using the same splits, metrics and training budget. Check false alarms and missed hate across locally relevant communities, and select a threshold on validation data. Once validated, load the new checkpoint and tokenizer in the demo. Human review remains necessary; performance reported for Syrian Arabic does not transfer automatically to Ukrainian.
+
+## 5. Reproduce the original experiments (optional)
 
 
 ### Step 1 — Prepare the dataset
@@ -161,7 +229,7 @@ Active-learning loop ([notebooks/HateWatch_active_learning.ipynb](notebooks/Hate
 `src.trainer.train_final` → `src.model.score_pool` → `src.datasets.select_batch` → human annotation
 in `annotation/active/` → `src.datasets.prepare_combined`.
 
-## 4. Data
+## 6. Data
 
 | source | messages | labels | used for |
 |---|---|---|---|
@@ -173,7 +241,7 @@ Labels: hate → 1; offensive and normal → 0; unsure and not usable are droppe
 Per fold the model trains on ~1,100 messages (~290 Phoenix + ~840 L-HSAB, L-HSAB non-hate undersampled
 so hate is about half of training) and is tested on ~70 Phoenix messages.
 
-## 5. Evaluation protocol
+## 7. Evaluation protocol
 
 - **Test set = human-labelled Phoenix messages only.** L-HSAB and active-learning rows picked
   because the model was unsure are never tested on.
@@ -186,7 +254,7 @@ so hate is about half of training) and is tested on ~70 Phoenix messages.
 - 3 seeds; probabilities averaged; 95% bootstrap CIs on hate-F1 (overlapping CIs = no demonstrated
   difference); breakdowns by platform, post/comment, searched group, annotated target and incitement level.
 
-## 6. Results
+## 8. Results
 
 **HAYAA-init (no AL)** (HAYAA weights fine-tuned on the original training data without the active-learning batch), hate vs not hate, threshold 0.5, 3 seeds averaged:
 
@@ -241,7 +309,7 @@ without slurs, dehumanising metaphors, and hate in religious discourse.
   false alarms on a real feed will be worse.
 - One active-learning batch only.
 
-## 7. Project structure
+## 9. Project structure
 
 Adapted from the Hugging Face variant of the [CS-433 PyTorch project template](https://github.com/Blinorot/pytorch_project_template/tree/hf_main).
 The existing Hugging Face Trainer implementation, rather than dummy template modules, is used directly.
@@ -282,12 +350,12 @@ selection), `results/thresholds/final_v2_*/` and `results/final/` (final numbers
 `results/summary/` (figures and tables). Historical Run 1–4 scripts in `legacy/` rely on old datasets
 not shipped with the current pipeline; they are retained for reference rather than supported current runs.
 
-## 8. Tests
+## 10. Tests
 
 Run `python -m unittest discover -s tests` after installation. The inference smoke test uses a tiny,
 synthetic local checkpoint and does not require the project weights or an internet connection.
 
-## 9. Attribution
+## 11. Attribution
 
 Structure adapted from Blinorot's [PyTorch Project Template](https://github.com/Blinorot/pytorch_project_template)
 (Hugging Face variant), the recommended template for EPFL CS-433. Existing project code and results are
