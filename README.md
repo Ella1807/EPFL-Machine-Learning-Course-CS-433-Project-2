@@ -12,43 +12,88 @@ where hateful content concentrates.
 > Do not commit personal information, non-anonymized data, credentials
 > or model weights.
 
-## 1. Installation — step by step
+## 1. Installation — Step by step
 
 These steps are required only once. You do not need to train a model to use the demo.
 
-### Step 1 — Clone the GitHub repository
+### Step 1 — Install Python and Git
 
-Install [Git](https://git-scm.com/downloads) if needed. On the GitHub repository page, click **Code → HTTPS** and copy the repository URL. Open a terminal (Anaconda Prompt on Windows if using Conda), navigate to the folder where you want to store the project, and run:
+Before getting started, make sure you have the following installed on your computer:
+
+- [Python](https://www.python.org/downloads/) (Python 3.11 recommended)
+- [Git](https://git-scm.com/downloads)
+
+On Windows, make sure to select **Add Python to PATH** during the Python installation.
+
+### Step 2 — Clone the GitHub repository
+
+Open a terminal on your computer (Command Prompt or PowerShell on Windows, Terminal on macOS or Linux).
+
+On the GitHub repository page, click **Code → HTTPS** and copy the repository URL.
+
+Navigate to the location where you want to download the project and run:
 
 ```bash
 git clone <REPOSITORY_URL>
 cd EPFL-Machine-Learning-Course-CS-433-Project-2
 ```
 
-Replace `<REPOSITORY_URL>` with the copied URL. If the cloned folder has a different name, use that name in the `cd` command. All commands below must be run from this repository root (the folder containing `requirements.txt`).
+Replace `<REPOSITORY_URL>` with the copied URL. If the cloned folder has a different name, use that name in the `cd` command. All the following commands must be run from the repository root (the folder containing `requirements.txt`).
 
-### Step 2 — Create a Python environment
+### Step 3 — Create a Python environment (recommended)
 
-If you have [Conda](https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html), run:
+To avoid conflicts with other Python projects, we recommend creating a virtual environment:
 
 ```bash
-conda create -n hatewatch python=3.11 -y
-conda activate hatewatch
+python -m venv .venv
 ```
 
-Alternatively, use an existing compatible Python environment. CPU inference is supported; a GPU is not required for the demo.
+Activate the environment according to your operating system:
 
-### Step 3 — Install dependencies
+**Windows (Command Prompt):**
+
+```bash
+.venv\Scripts\activate.bat
+```
+
+**Windows (PowerShell):**
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux:**
+
+```bash
+source .venv/bin/activate
+```
+
+If you already have a Python environment, you can use it instead.
+
+On some systems, you may need to use `python3` instead of `python`.
+
+### Step 4 — Install the required packages
+
+Run the following command to install all the project dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
+```
+
+Install JupyterLab and register the Python environment as a Jupyter kernel:
+
+```bash
 python -m pip install jupyterlab ipykernel
 python -m ipykernel install --user --name hatewatch --display-name "Python (hatewatch)"
 ```
 
+The demo can run on a standard computer using the CPU. A GPU is recommended for training but is not required for inference.
+
 If using an existing GPU-specific PyTorch environment (especially Intel XPU), check the requirements before installing to avoid replacing a working PyTorch installation.
 
-### Step 4 — Download the trained model
+## 2. Run the demo (no training required)
+
+### Step 1 — Download the trained model
 
 Download **models.zip** from the authorised team drive (not GitHub). Extract it **directly into the
 repository root**. The archive is expected to create the following directory:
@@ -67,9 +112,7 @@ Do not extract into `models/` a second time: avoid `models/models/final/hayaa`. 
 extra parent directory, move its contained `models/` directory to the repo root. Keep the original archive as a backup.
 All model weights, checkpoints and ZIPs are ignored by Git. Do not upload them to GitHub.
 
-## 2. Run the demo (no training required)
-
-### Step 5 — Open the notebook
+### Step 2 — Open the notebook
 
 From the repository root, with your environment activated, run:
 
@@ -79,13 +122,11 @@ jupyter lab
 
 Open `notebooks/HateWatch_demo.ipynb` and select **Python (hatewatch)** as the kernel (or your existing environment's kernel).
 
-### Step 6 — Classify messages
+### Step 3 — Classify messages
 
 - Run the notebook cells in order to load the model.
 - For individual messages, edit the message list and run the prediction cell.
 - For a CSV or Excel file, place it in `demo_data/` (create the folder if needed), set the file path in the notebook and run the file-prediction cells. The default text column is `text`; change it if your file uses another column name.
-
-The model predicts hate versus non-hate. Non-hate includes both normal and offensive messages. Scores are model probabilities, not guarantees; human review is required.
 
 The single HAYAA deployment checkpoint is produced by `train_final` using the labelled pool and an internal
 validation split. It **is not** the exact three-seed out-of-fold model behind the 0.670 result in Section 8; check
@@ -146,37 +187,40 @@ If you specifically want to continue fine-tuning our saved weights, adapt the mo
 
 Compare the new model with the original on the same untouched test set using hate precision, recall, F1, false-alarm rate and PR-AUC. Check performance across relevant communities and platforms. If the new model is suitable, point the demo at its checkpoint (or replace the default checkpoint after backing it up) and follow Section 2. Do not assume the original threshold of 0.5 remains optimal; validate any change on separate validation data.
 
-## 4. Adapt the pipeline to another language (e.g. Ukrainian)
+## 4. Adapt the pipeline to another language
 
-The repository can serve as a starting point for another language, but the current models and data preparation are designed for Syrian Arabic. This is an adaptation guide, not an already implemented or tested Ukrainian pipeline.
+Although this project focuses on Syrian Arabic, the machine learning
+pipeline can be adapted to other languages and hate-speech detection tasks.
 
-### Step 1 — Choose a pretrained model
+### Step 1 — Choose a model
 
-Select a Hugging Face model that supports the target language, for example `FacebookAI/xlm-roberta-base` (multilingual, including Ukrainian), or a suitable Ukrainian-specific encoder. A general pretrained encoder needs a binary classification head and supervised fine-tuning; it is not automatically a hate-speech detector.
+Select a pretrained model from [Hugging Face](https://huggingface.co/models)
+that supports the target language. Update the model and tokenizer
+configuration in `src/model/` and `src/configs/`.
 
-Inspect `src/model/` and `src/configs/` to register the new model identifier, load its matching tokenizer and configure two output labels. Do not reuse Arabic HAYAA weights as the default for Ukrainian.
+### Step 2 — Prepare the dataset
 
-### Step 2 — Prepare language-specific data
+Collect and label messages in the target language. Adapt the data
+preparation scripts in `src/datasets/` to the new dataset and adjust
+the language-specific preprocessing in `src/transforms/` and `src/utils/`.
 
-Collect representative messages and obtain human annotations from people familiar with the language and local context. Define hate versus non-hate consistently, and retain thread IDs and parent context when available. Adapt `src/datasets/` to read the new dataset instead of Phoenix and L-HSAB. Do not mix in the Arabic datasets by default.
+### Step 3 — Train and evaluate
 
-### Step 3 — Adapt preprocessing and training
+Adapt the training configuration in `src/configs/` and reuse the
+existing training and evaluation pipeline. The cross-validation
+methodology and classification metrics can be retained.
 
-| Component | What to change |
-|---|---|
-| `src/datasets/` | Input files, schema, labels and dataset-specific balancing |
-| `src/transforms/` and `src/utils/` | Disable Arabic-specific cleaning and check language-dependent processing |
-| `src/model/` | Model identifier, tokenizer, classification head and label mapping |
-| `src/configs/` | Dataset/model settings, hyperparameters and output paths |
-| `src/trainer/` | Check model initialisation, data selection and any hard-coded Arabic assumptions |
-| `src/metrics/` | Adapt community/platform breakdowns; retain general binary metrics |
-| `notebooks/HateWatch_demo.ipynb` | Checkpoint path, example messages and preprocessing |
+Evaluate the model on human-labelled messages in the target language
+before using it on new data.
 
-Reuse the existing training entry point and grouped cross-validation logic after adapting the configuration and loaders. Save the new model and results separately from the Syrian Arabic experiments. There is no verified one-command language switch in the current README.
+### Step 4 — Use the new model
 
-### Step 4 — Evaluate and use the new model
+Save the trained model and update the checkpoint path in
+`notebooks/HateWatch_demo.ipynb` to classify new messages.
 
-Evaluate on held-out, human-labelled messages in the target language. Compare candidate models using the same splits, metrics and training budget. Check false alarms and missed hate across locally relevant communities, and select a threshold on validation data. Once validated, load the new checkpoint and tokenizer in the demo. Human review remains necessary; performance reported for Syrian Arabic does not transfer automatically to Ukrainian.
+The repository provides a starting point for these adaptations.
+Some code modifications are required depending on the chosen
+language, model and dataset.
 
 ## 5. Reproduce the original experiments (optional)
 
@@ -216,13 +260,6 @@ The original implementation and options also remain available via
 
 Full reproduction workflow: [notebooks/HateWatch_final_run.ipynb](notebooks/HateWatch_final_run.ipynb).
 
-### Optional — Run on Kuma
-
-On Kuma, pre-download the Hugging Face base models on the login node, then submit
-`mkdir -p logs; sbatch scripts/run_kuma.sh` from the root (Linux). The cluster script assumes your
-existing `~/venvs/hatewatch` environment and writes a separate reproduction report.
-The original results are under `results/final/`.
-
 ### Optional — Active learning
 
 Active-learning loop ([notebooks/HateWatch_active_learning.ipynb](notebooks/HateWatch_active_learning.ipynb)):
@@ -253,6 +290,24 @@ so hate is about half of training) and is tested on ~70 Phoenix messages.
   across folds) and never beat 0.5.
 - 3 seeds; probabilities averaged; 95% bootstrap CIs on hate-F1 (overlapping CIs = no demonstrated
   difference); breakdowns by platform, post/comment, searched group, annotated target and incitement level.
+
+### Evaluation metrics
+
+We selected the following metrics based on the objectives of HateWatch:
+
+- **Hate-F1:** primary metric, balancing precision and recall.
+- **Precision:** measures how reliable hate-speech predictions are.
+- **Recall:** measures how much actual hate speech is detected.
+- **False-alarm rate:** measures the proportion of non-hateful messages incorrectly classified as hate.
+- **PR-AUC:** evaluates model performance across classification thresholds.
+
+Both false positives and false negatives are important in this project.
+However, particular attention is given to false positives, as they could
+create artificial spikes in hate-speech monitoring and trigger unnecessary
+alerts. Conversely, false negatives could lead to missed emerging threats.
+
+Our objective is therefore to balance precision and recall while limiting
+false alarms.
 
 ## 8. Results
 
