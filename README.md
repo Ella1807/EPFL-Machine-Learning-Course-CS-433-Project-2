@@ -12,7 +12,181 @@ where hateful content concentrates.
 > Do not commit personal information, non-anonymized data, credentials
 > or model weights.
 
-## Final result
+## 1. Installation — step by step
+
+These steps are required only once. You do not need to train a model to use the demo.
+
+### Step 1 — Clone the GitHub repository
+
+Install [Git](https://git-scm.com/downloads) if needed. On the GitHub repository page, click **Code → HTTPS** and copy the repository URL. Open a terminal (Anaconda Prompt on Windows if using Conda), navigate to the folder where you want to store the project, and run:
+
+```bash
+git clone <REPOSITORY_URL>
+cd EPFL-Machine-Learning-Course-CS-433-Project-2
+```
+
+Replace `<REPOSITORY_URL>` with the copied URL. If the cloned folder has a different name, use that name in the `cd` command. All commands below must be run from this repository root (the folder containing `requirements.txt`).
+
+### Step 2 — Create a Python environment
+
+If you have [Conda](https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html), run:
+
+```bash
+conda create -n hatewatch python=3.11 -y
+conda activate hatewatch
+```
+
+Alternatively, use an existing compatible Python environment. CPU inference is supported; a GPU is not required for the demo.
+
+### Step 3 — Install dependencies
+
+```bash
+python -m pip install -r requirements.txt
+python -m pip install jupyterlab ipykernel
+python -m ipykernel install --user --name hatewatch --display-name "Python (hatewatch)"
+```
+
+If using an existing GPU-specific PyTorch environment (especially Intel XPU), check the requirements before installing to avoid replacing a working PyTorch installation.
+
+### Step 4 — Download the trained model
+
+Download **models.zip** from the authorised team drive (not GitHub). Extract it **directly into the
+repository root**. The archive is expected to create the following directory:
+
+```text
+models/
+  final/
+    hayaa/
+      config.json
+      meta.json
+      ... tokenizer files ...
+      model.safetensors (or other Hugging Face weight file)
+```
+
+Do not extract into `models/` a second time: avoid `models/models/final/hayaa`. If the archive has an
+extra parent directory, move its contained `models/` directory to the repo root. Keep the original archive as a backup.
+All model weights, checkpoints and ZIPs are ignored by Git. Do not upload them to GitHub.
+
+## 2. Run the demo (no training required)
+
+### Step 5 — Open the notebook
+
+From the repository root, with your environment activated, run:
+
+```bash
+jupyter lab
+```
+
+Open `notebooks/HateWatch_demo.ipynb` and select **Python (hatewatch)** as the kernel (or your existing environment's kernel).
+
+### Step 6 — Classify messages
+
+- Run the notebook cells in order to load the model.
+- For individual messages, edit the message list and run the prediction cell.
+- For a CSV or Excel file, place it in `demo_data/` (create the folder if needed), set the file path in the notebook and run the file-prediction cells. The default text column is `text`; change it if your file uses another column name.
+
+The model predicts hate versus non-hate. Non-hate includes both normal and offensive messages. Scores are model probabilities, not guarantees; human review is required.
+
+The single HAYAA deployment checkpoint is produced by `train_final` using the labelled pool and an internal
+validation split. It **is not** the exact three-seed out-of-fold model behind the 0.670 result above; check
+`meta.json` for its training settings. Demo on fresh messages only. The binary checkpoint cannot distinguish
+normal from offensive non-hate messages. Scores are model probabilities, not guarantees or independently
+calibrated measures of confidence. Human review is required, especially for ambiguous or high-risk content.
+
+### Alternative — Command-line inference
+
+The CS-433 template entry point uses a Hydra config in `src/configs/inference.yaml`:
+
+```bash
+python inference.py 'inferencer.texts=["الله يحمي سوريا","هذا رأيي"]'
+python inference.py inferencer.input_file=demo_data/messages.csv
+python inference.py inferencer.input_file=demo_data/messages.xlsx inferencer.text_column=message inferencer.device=cpu
+```
+
+Alternatively use the original argparse-style command, adapted to the new package:
+
+```bash
+python -m src.model.predict "الله يحمي سوريا"
+python -m src.model.predict --file demo_data/messages.csv
+```
+
+## 3. Training and reproducing the experiments (optional)
+
+
+### Step 1 — Prepare the dataset
+
+This writes processed data from the existing source files:
+
+```bash
+python -m src.datasets.prepare_combined
+```
+
+### Step 2 — Train a deployment model (optional)
+
+Train a separate demo model using the template-compatible entry point:
+
+```bash
+python train.py -cn final trainer.init=hayaa
+```
+
+This writes to `models/final/hayaa/`, so **back up an existing checkpoint before retraining**.
+The Hydra YAML controls the original training settings.
+
+### Step 3 — Reproduce cross-validation
+
+For grouped cross-validation, use a new tag
+to preserve the published results:
+
+```bash
+python train.py -cn evaluation trainer.seed=1 trainer.max_batch=0 trainer.tag=repro_no_AL_s1
+```
+
+Repeat for seeds 1, 2 and 3 and for `trainer.max_batch=1` (active learning), using distinct tags.
+The original implementation and options also remain available via
+`python -m src.trainer.threshold_optimization --help`. The previous reference `final_v1` omits
+`--max-batch` and uses the original collection only.
+
+Full reproduction workflow: [notebooks/HateWatch_final_run.ipynb](notebooks/HateWatch_final_run.ipynb).
+
+### Optional — Run on Kuma
+
+On Kuma, pre-download the Hugging Face base models on the login node, then submit
+`mkdir -p logs; sbatch scripts/run_kuma.sh` from the root (Linux). The cluster script assumes your
+existing `~/venvs/hatewatch` environment and writes a separate reproduction report.
+The original results are under `results/final/`.
+
+### Optional — Active learning
+
+Active-learning loop ([notebooks/HateWatch_active_learning.ipynb](notebooks/HateWatch_active_learning.ipynb)):
+`src.trainer.train_final` → `src.model.score_pool` → `src.datasets.select_batch` → human annotation
+in `annotation/active/` → `src.datasets.prepare_combined`.
+
+## 4. Data
+
+| source | messages | labels | used for |
+|---|---|---|---|
+| **Phoenix** (our Facebook + X extraction, keyword searches for 5 groups: Alawites, Druze, Kurds, Bedouins/Tribes, Sunnis; comments come with their parent post) | 400 | human (one annotator), 5 categories + target group + incitement level 0–3 | training **and** testing |
+| **Active-learning batch 1** (new Phoenix extraction, 283 messages; 80 picked and labelled) | 80 | human | 16 random rows → test; 64 hard rows → training only |
+| **L-HSAB** (public Lebanese tweets, Levantine dialect, human-labelled) | 5,846 | normal / abusive / hate | training only |
+
+Labels: hate → 1; offensive and normal → 0; unsure and not usable are dropped.
+Per fold the model trains on ~1,100 messages (~290 Phoenix + ~840 L-HSAB, L-HSAB non-hate undersampled
+so hate is about half of training) and is tested on ~70 Phoenix messages.
+
+## 5. Evaluation protocol
+
+- **Test set = human-labelled Phoenix messages only.** L-HSAB and active-learning rows picked
+  because the model was unsure are never tested on.
+- **5-fold cross-validation grouped by thread** (a post and its comments are always in the same fold;
+  duplicates and parent texts are blocked across folds). Every test message is predicted once, by a
+  model that never saw it.
+- Validation (early stopping) = ~54 human-labelled Phoenix messages per fold, outside the test fold.
+- **Threshold fixed at 0.5**: thresholds tuned on the small validation sets were unstable (0.05–0.95
+  across folds) and never beat 0.5.
+- 3 seeds; probabilities averaged; 95% bootstrap CIs on hate-F1 (overlapping CIs = no demonstrated
+  difference); breakdowns by platform, post/comment, searched group, annotated target and incitement level.
+
+## 6. Results
 
 **HAYAA-init (no AL)** (HAYAA weights fine-tuned on the original training data without the active-learning batch), hate vs not hate, threshold 0.5, 3 seeds averaged:
 
@@ -32,32 +206,7 @@ Test set: 352 human-labelled messages (100 hate). Full report: `results/final/re
 off-the-shelf model, but with ~300 Syrian training examples the model mostly detects insult vocabulary
 and identity words rather than who is targeted and the author's stance, so it needs a human reviewer.
 
-## Data
-
-| source | messages | labels | used for |
-|---|---|---|---|
-| **Phoenix** (our Facebook + X extraction, keyword searches for 5 groups: Alawites, Druze, Kurds, Bedouins/Tribes, Sunnis; comments come with their parent post) | 400 | human (one annotator), 5 categories + target group + incitement level 0–3 | training **and** testing |
-| **Active-learning batch 1** (new Phoenix extraction, 283 messages; 80 picked and labelled) | 80 | human | 16 random rows → test; 64 hard rows → training only |
-| **L-HSAB** (public Lebanese tweets, Levantine dialect, human-labelled) | 5,846 | normal / abusive / hate | training only |
-
-Labels: hate → 1; offensive and normal → 0; unsure and not usable are dropped.
-Per fold the model trains on ~1,100 messages (~290 Phoenix + ~840 L-HSAB, L-HSAB non-hate undersampled
-so hate is about half of training) and is tested on ~70 Phoenix messages.
-
-## Evaluation protocol
-
-- **Test set = human-labelled Phoenix messages only.** L-HSAB and active-learning rows picked
-  because the model was unsure are never tested on.
-- **5-fold cross-validation grouped by thread** (a post and its comments are always in the same fold;
-  duplicates and parent texts are blocked across folds). Every test message is predicted once, by a
-  model that never saw it.
-- Validation (early stopping) = ~54 human-labelled Phoenix messages per fold, outside the test fold.
-- **Threshold fixed at 0.5**: thresholds tuned on the small validation sets were unstable (0.05–0.95
-  across folds) and never beat 0.5.
-- 3 seeds; probabilities averaged; 95% bootstrap CIs on hate-F1 (overlapping CIs = no demonstrated
-  difference); breakdowns by platform, post/comment, searched group, annotated target and incitement level.
-
-## Experiments and findings
+### Experiments and findings
 
 | question | experiment | result |
 |---|---|---|
@@ -84,7 +233,7 @@ community, and community members discussing their own group; misses are mostly d
 neutral news-like phrasing ("Nusayri"), tribal mobilisation hashtags, collective treason framing
 without slurs, dehumanising metaphors, and hate in religious discourse.
 
-## Limitations
+### Limitations
 
 - One annotator (~5% self-disagreement on revisited rows); no inter-annotator agreement yet.
 - Small data: ~100 hate test messages, few per community (e.g. 6 Bedouin, 8 Kurdish targets), wide CIs.
@@ -92,108 +241,7 @@ without slurs, dehumanising metaphors, and hate in religious discourse.
   false alarms on a real feed will be worse.
 - One active-learning batch only.
 
-## Quick start — demo (no training)
-
-Use a local Python environment. From the **repository root**:
-
-```bash
-pip install -r requirements.txt
-```
-
-If using an existing Conda environment, install into that environment; do not replace a working GPU-specific
-PyTorch installation (especially on Intel XPU). The original final CV run records torch 2.9.1+cu128
-and transformers 5.24.1 in `results/thresholds/final_v2_s1/config.json`. Training on other versions may
-differ. CPU inference is supported.
-
-### Install the trained weights
-
-Download **models.zip** from the authorised team drive (not GitHub). Extract it **directly into the
-repository root**. The archive is expected to create the following directory:
-
-```text
-models/
-  final/
-    hayaa/
-      config.json
-      meta.json
-      ... tokenizer files ...
-      model.safetensors (or other Hugging Face weight file)
-```
-
-Do not extract into `models/` a second time: avoid `models/models/final/hayaa`. If the archive has an
-extra parent directory, move its contained `models/` directory to the repo root. If migrating an old
-checkout, move your existing `hatewatch_ml/models/` to the new root. Keep the original archive as a backup.
-All model weights, checkpoints and ZIPs are ignored by Git. Do not upload them to GitHub.
-
-### Jupyter notebook
-
-From the root, run `jupyter lab` and open [notebooks/HateWatch_demo.ipynb](notebooks/HateWatch_demo.ipynb).
-Select the Python kernel where the dependencies are installed. Run the load-model cell once, then edit the
-message list and rerun the prediction cell. You can also score an entire CSV/XLSX file (default text column
-`text`). Put it in the ignored `demo_data/` folder.
-
-The single HAYAA deployment checkpoint is produced by `train_final` using the labelled pool and an internal
-validation split. It **is not** the exact three-seed out-of-fold model behind the 0.670 result above; check
-`meta.json` for its training settings. Demo on fresh messages only. The binary checkpoint cannot distinguish
-normal from offensive non-hate messages. Scores are model probabilities, not guarantees or independently
-calibrated measures of confidence. Human review is required, especially for ambiguous or high-risk content.
-
-### Command-line inference
-
-The CS-433 template entry point uses a Hydra config in `src/configs/inference.yaml`:
-
-```bash
-python inference.py 'inferencer.texts=["الله يحمي سوريا","هذا رأيي"]'
-python inference.py inferencer.input_file=demo_data/messages.csv
-python inference.py inferencer.input_file=demo_data/messages.xlsx inferencer.text_column=message inferencer.device=cpu
-```
-
-Alternatively use the original argparse-style command, adapted to the new package:
-
-```bash
-python -m src.model.predict "الله يحمي سوريا"
-python -m src.model.predict --file demo_data/messages.csv
-```
-
-## Training and reproducing the experiments
-
-Prepare the dataset (writes processed data from the existing source files; training is optional):
-
-```bash
-python -m src.datasets.prepare_combined
-```
-
-Train a separate deployment/demo model using the template-compatible entry point:
-
-```bash
-python train.py -cn final trainer.init=hayaa
-```
-
-This writes to `models/final/hayaa/`, so **back up an existing checkpoint before retraining**.
-The Hydra YAML controls the original training settings. For grouped cross-validation, use a new tag
-to preserve the published results:
-
-```bash
-python train.py -cn evaluation trainer.seed=1 trainer.max_batch=0 trainer.tag=repro_no_AL_s1
-```
-
-Repeat for seeds 1, 2 and 3 and for `trainer.max_batch=1` (active learning), using distinct tags.
-The original implementation and options also remain available via
-`python -m src.trainer.threshold_optimization --help`. The previous reference `final_v1` omits
-`--max-batch` and uses the original collection only.
-
-Full reproduction workflow: [notebooks/HateWatch_final_run.ipynb](notebooks/HateWatch_final_run.ipynb).
-
-On Kuma, pre-download the Hugging Face base models on the login node, then submit
-`mkdir -p logs; sbatch scripts/run_kuma.sh` from the root (Linux). The cluster script assumes your
-existing `~/venvs/hatewatch` environment and writes a separate reproduction report.
-The original results are under `results/final/`.
-
-Active-learning loop ([notebooks/HateWatch_active_learning.ipynb](notebooks/HateWatch_active_learning.ipynb)):
-`src.trainer.train_final` → `src.model.score_pool` → `src.datasets.select_batch` → human annotation
-in `annotation/active/` → `src.datasets.prepare_combined`.
-
-## Project structure
+## 7. Project structure
 
 Adapted from the Hugging Face variant of the [CS-433 PyTorch project template](https://github.com/Blinorot/pytorch_project_template/tree/hf_main).
 The existing Hugging Face Trainer implementation, rather than dummy template modules, is used directly.
@@ -216,7 +264,6 @@ notebooks/
   HateWatch_demo.ipynb           inference-only stakeholder demo
   HateWatch_final_run.ipynb      final experiment workflow
   HateWatch_active_learning.ipynb
-  HateWatch_report_figures.ipynb  report plots and LaTeX tables
   legacy/                       historical notebook
 scripts/                        cluster launch script
 data/                           raw and processed datasets (restricted)
@@ -235,12 +282,12 @@ selection), `results/thresholds/final_v2_*/` and `results/final/` (final numbers
 `results/summary/` (figures and tables). Historical Run 1–4 scripts in `legacy/` rely on old datasets
 not shipped with the current pipeline; they are retained for reference rather than supported current runs.
 
-## Tests
+## 8. Tests
 
 Run `python -m unittest discover -s tests` after installation. The inference smoke test uses a tiny,
 synthetic local checkpoint and does not require the project weights or an internet connection.
 
-## Attribution
+## 9. Attribution
 
 Structure adapted from Blinorot's [PyTorch Project Template](https://github.com/Blinorot/pytorch_project_template)
 (Hugging Face variant), the recommended template for EPFL CS-433. Existing project code and results are
