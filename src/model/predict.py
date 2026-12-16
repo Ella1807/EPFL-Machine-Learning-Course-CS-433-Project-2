@@ -27,7 +27,7 @@ def load(path=DEFAULT, device="auto"):
         path = ROOT / path
     if not (path / "meta.json").is_file():
         raise FileNotFoundError(
-            f"{path / 'meta.json'} not found. Download models.zip from the team drive "
+            f"{path / 'meta.json'} not found. download models.zip from the team drive "
             "and extract it at the repository root so models/final/hayaa exists."
         )
     meta = json.loads((path / "meta.json").read_text(encoding="utf-8"))
