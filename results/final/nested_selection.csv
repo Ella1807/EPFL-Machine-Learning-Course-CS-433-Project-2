@@ -1,0 +1,6 @@
+fold,chosen,val_f1_hayaa,val_f1_marbert,val_f1_ensemble,test_f1_chosen
+0,hayaa,0.765,0.632,0.684,0.6
+1,ensemble,0.625,0.562,0.645,0.688
+2,hayaa,0.645,0.621,0.6,0.727
+3,hayaa,0.595,0.485,0.595,0.727
+4,hayaa,0.778,0.686,0.703,0.684

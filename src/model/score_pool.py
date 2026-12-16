@@ -17,7 +17,7 @@ from transformers import AutoTokenizer
 
 from src.utils.common import PROCESSED, ROOT, load_classifier, model_input
 from src.datasets.cv_combined import load_dataset
-from src.model.zero_shot import KNOWN
+from src.model.registry import ZERO_SHOT as KNOWN
 
 FINAL = ROOT / "models" / "final"
 OUT = PROCESSED / "pool_scores.csv"

@@ -1,1 +1,1 @@
-"""HateWatch Syria - ML pipeline (MARBERTv2 fine-tuning and baselines)."""
+"""HateWatch Syria - hate speech detection in Syrian Arabic (HAYAA / MARBERTv2 fine-tuning)."""

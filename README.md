@@ -222,43 +222,68 @@ The repository provides a starting point for these adaptations.
 Some code modifications are required depending on the chosen
 language, model and dataset.
 
-## 5. Reproduce the original experiments (optional)
+## 5. Reproduce the reported results
 
+All commands run from the repository root. Use **new tags** so the published results in
+`results/thresholds/` are not overwritten. Runtime: each fine-tuning takes about 1–1.5 minutes on one
+CUDA GPU; the 60 trainings behind the final numbers (2 models × 5 folds × 3 seeds, with and without
+the active-learning batch) took about 80 minutes of training in total.
 
 ### Step 1 — Prepare the dataset
-
-This writes processed data from the existing source files:
 
 ```bash
 python -m src.datasets.prepare_combined
 ```
 
-### Step 2 — Train a deployment model (optional)
+Writes `data/processed/dataset_combined.csv` and prints the row counts (352 Phoenix evaluation rows).
 
-Train a separate demo model using the template-compatible entry point:
-
-```bash
-python train.py -cn final trainer.init=hayaa
-```
-
-This writes to `models/final/hayaa/`, so **back up an existing checkpoint before retraining**.
-The Hydra YAML controls the original training settings.
-
-### Step 3 — Reproduce cross-validation
-
-For grouped cross-validation, use a new tag
-to preserve the published results:
+### Step 2 — Cross-validation (report Tables II, VI, VII)
 
 ```bash
-python train.py -cn evaluation trainer.seed=1 trainer.max_batch=0 trainer.tag=repro_no_AL_s1
+for s in 1 2 3; do
+  python train.py -cn evaluation trainer.seed=$s trainer.max_batch=0 trainer.tag=repro_no_AL_s$s   # without the AL batch
+  python train.py -cn evaluation trainer.seed=$s trainer.max_batch=1 trainer.tag=repro_all_s$s     # with the AL batch
+done
 ```
 
-Repeat for seeds 1, 2 and 3 and for `trainer.max_batch=1` (active learning), using distinct tags.
-The original implementation and options also remain available via
-`python -m src.trainer.threshold_optimization --help`. The previous reference `final_v1` omits
-`--max-batch` and uses the original collection only.
+The published runs are `final_v2_upto0_s1..3` (without AL) and `final_v2_s1..3` (with AL).
+`scripts/run_kuma.sh` runs Steps 1–3 as one cluster job.
 
-Full reproduction workflow: [notebooks/HateWatch_final_run.ipynb](notebooks/HateWatch_final_run.ipynb).
+### Step 3 — Final report (Table II, Fig. 2, Tables VIII–IX)
+
+```bash
+python -m src.metrics.report_combined \
+  --runs no_AL=repro_no_AL_s1,repro_no_AL_s2,repro_no_AL_s3 all=repro_all_s1,repro_all_s2,repro_all_s3 \
+  --output-dir results/reproduction
+```
+
+The published version, made from the `final_v2_*` tags, is `results/final/report.md`.
+
+### Step 4 — Baselines and model selection checks
+
+```bash
+python -m src.model.baselines_final --max-batch 0      # TF-IDF + LR and majority, same folds (Table II)
+python -m src.model.zero_shot hayaa                    # HAYAA used as-is, 336 original messages (Table IV)
+python -m src.metrics.select_on_validation --tags final_v2_upto0_s1 final_v2_upto0_s2 final_v2_upto0_s3
+```
+
+`select_on_validation` chooses the model in each fold on validation data only, so the result
+involves no choice made on test messages (see Section 7).
+
+### Step 5 — Controlled experiments (Figs. 1, 4, 5; Tables V–VI)
+
+```bash
+python -m src.trainer.consolidate_experiments --stage all   # writes results/controlled/controlled_v2/
+```
+
+Stage A trains on Phoenix only, stage B repeats the combined runs with seeds 2 and 3, and stage C
+trains the flat and hierarchical classifiers. All stages reuse the folds of `final_v1`.
+
+### Step 6 — Figures and tables of the report
+
+Open `notebooks/HateWatch_report_figures.ipynb` and run all cells. It reads the CSV files above and
+writes `results/report_figures/`. Full end-to-end workflow:
+[notebooks/HateWatch_final_run.ipynb](notebooks/HateWatch_final_run.ipynb).
 
 ### Optional — Active learning
 
@@ -271,12 +296,13 @@ in `annotation/active/` → `src.datasets.prepare_combined`.
 | source | messages | labels | used for |
 |---|---|---|---|
 | **Phoenix** (our Facebook + X extraction, keyword searches for 5 groups: Alawites, Druze, Kurds, Bedouins/Tribes, Sunnis; comments come with their parent post) | 400 | human (one annotator), 5 categories + target group + incitement level 0–3 | training **and** testing |
-| **Active-learning batch 1** (new Phoenix extraction, 283 messages; 80 picked and labelled) | 80 | human | 16 random rows → test; 64 hard rows → training only |
+| **Active-learning batch 1** (new Phoenix extraction, 283 messages; 80 picked, 79 usable) | 79 | human | 16 random rows → test; 63 hard rows → training only |
 | **L-HSAB** (public Lebanese tweets, Levantine dialect, human-labelled) | 5,846 | normal / abusive / hate | training only |
 
 Labels: hate → 1; offensive and normal → 0; unsure and not usable are dropped.
-Per fold the model trains on ~1,100 messages (~290 Phoenix + ~840 L-HSAB, L-HSAB non-hate undersampled
-so hate is about half of training) and is tested on ~70 Phoenix messages.
+Per fold the model trains on ~1,050 messages (~215 Phoenix + ~835 L-HSAB; L-HSAB non-hate is
+undersampled so that training is ~50% hate, 25% offensive, 25% normal), is validated on ~55 Phoenix
+messages and is tested on ~70 Phoenix messages.
 
 ## 7. Evaluation protocol
 
@@ -288,6 +314,14 @@ so hate is about half of training) and is tested on ~70 Phoenix messages.
 - Validation (early stopping) = ~54 human-labelled Phoenix messages per fold, outside the test fold.
 - **Threshold fixed at 0.5**: thresholds tuned on the small validation sets were unstable (0.05–0.95
   across folds) and never beat 0.5.
+- **Hyperparameters were not tuned**: standard BERT fine-tuning settings (AdamW, lr 2e-5, 10% warm-up,
+  weight decay 0.01, effective batch 16, at most 6 epochs, 128 tokens, class-weighted loss). Each setting
+  costs 30 trainings and validation folds hold only ~16 hateful messages. Only the checkpoint (early
+  stopping on validation macro-F1) and the threshold comparison use validation data.
+- **Model choice**: HAYAA-init was chosen in controlled experiments that share 336 of the 352 test
+  messages. As a check, `src.metrics.select_on_validation` picks the model on validation in each fold
+  (HAYAA-init in 4 folds, the ensemble in 1) and reaches hate-F1 0.687 [0.61, 0.76], so the choice
+  does not inflate the reported 0.670.
 - 3 seeds; probabilities averaged; 95% bootstrap CIs on hate-F1 (overlapping CIs = no demonstrated
   difference); breakdowns by platform, post/comment, searched group, annotated target and incitement level.
 
@@ -318,10 +352,10 @@ false alarms.
 | **HAYAA-init** | 0.670 | 0.670 | **0.670** | [0.58, 0.74] | 0.131 | 0.661 |
 | HAYAA-init + MARBERT (average) | 0.684 | 0.650 | 0.667 | [0.58, 0.74] | 0.119 | 0.644 |
 | MARBERTv2 | 0.577 | 0.560 | 0.569 | [0.48, 0.65] | 0.163 | 0.583 |
-| *Earlier references (Run 4, 336 messages):* | | | | | | |
+| TF-IDF + logistic regression (same folds) | 0.484 | 0.450 | 0.466 | [0.38, 0.55] | 0.190 | 0.490 |
+| Majority ("never hate") | 0 | 0 | 0 | – | 0 | 0.284 |
+| *Earlier reference (336 original messages, `src.model.zero_shot hayaa`):* | | | | | | |
 | HAYAA used as-is (no fine-tuning) | 0.519 | 0.808 | 0.632 | [0.56, 0.69] | 0.312 | 0.634 |
-| TF-IDF + logistic regression | 0.652 | 0.434 | 0.521 | [0.42, 0.61] | 0.097 | 0.603 |
-| Majority ("never hate") | 0 | 0 | 0 | – | 0 | – |
 
 Test set: 352 human-labelled messages (100 hate). Full report: `results/final/report.md`.
 
@@ -334,7 +368,7 @@ and identity words rather than who is targeted and the author's stance, so it ne
 | question | experiment | result |
 |---|---|---|
 | Which base model? | `controlled_v2`, 3 seeds, 336 messages | HAYAA-init 0.677 ± 0.010 > ensemble 0.646 > MARBERT 0.597 |
-| Does Lebanese data help? | Phoenix only vs Phoenix + L-HSAB | yes: 0.618 → 0.677 (extra volume; AI labels gave a similar gain earlier) |
+| Does Lebanese data help? | Phoenix only vs Phoenix + L-HSAB, seed 1, same folds | yes: 0.618 → 0.666 (extra volume; AI labels gave a similar gain earlier) |
 | Tune the threshold? | 5 tuning objectives vs fixed 0.5 | no gain (0.663–0.674 vs 0.677) |
 | Also separate offensive from normal? | flat 3-class, hate-first, normal-first | hate-first = binary on hate; flat worse (0.607); offensive F1 ~0.35 |
 | Does active learning help? | `final_v2` with vs without batch 1, same test set | no measurable gain after one batch (0.670 → 0.635, CIs overlap); slightly more conservative |
@@ -343,7 +377,7 @@ and identity words rather than who is targeted and the author's stance, so it ne
 
 | Alawites | Sunnis | Druze | Kurds | Bedouins / Tribes |
 |---|---|---|---|---|
-| 0.31 | 0.23 | 0.16 | 0.06 | 0.04 |
+| 0.31 | 0.23 | 0.16 | 0.06 | 0.03 |
 
 Normal posts about Alawites are flagged 5–8× more often than posts about Kurds or Bedouins, in every
 model and run, while hate *targeting* Alawites has the lowest recall (0.50): the model reacts to the
@@ -362,6 +396,7 @@ without slurs, dehumanising metaphors, and hate in religious discourse.
 - Small data: ~100 hate test messages, few per community (e.g. 6 Bedouin, 8 Kurdish targets), wide CIs.
 - The sample was searched with group keywords and is enriched in hate (~28%), so precision and
   false alarms on a real feed will be worse.
+- Hyperparameters not tuned; inputs truncated to 128 tokens.
 - One active-learning batch only.
 
 ## 9. Project structure
@@ -377,9 +412,10 @@ inference.py                    Hydra inference entry point
 src/
   configs/                      final, evaluation, inference YAML configurations
   datasets/                     data preparation, annotation, grouped CV, balancing, encoding
-  model/                        model identifiers, baselines, inference, active-learning scoring
-  trainer/                      weighted Trainer, final training, CV, threshold, hierarchy
-  metrics/                      classification metrics, reports and figures
+  model/                        model identifiers, TF-IDF baseline, zero-shot, inference, AL scoring
+  trainer/                      CV + thresholds (threshold_optimization), controlled experiments
+                                (consolidate_experiments), hierarchy, deployment model (train_final)
+  metrics/                      final report (report_combined), nested selection, summaries
   loss/                         original class-weighted cross entropy
   transforms/                   original Arabic text normalisation
   utils/                        shared paths, cleaning, label and model-loading helpers
@@ -387,23 +423,33 @@ notebooks/
   HateWatch_demo.ipynb           inference-only stakeholder demo
   HateWatch_final_run.ipynb      final experiment workflow
   HateWatch_active_learning.ipynb
-  legacy/                       historical notebook
 scripts/                        cluster launch script
 data/                           raw and processed datasets (restricted)
 annotation/                     human annotations (restricted)
 models/                         external downloaded weights (not tracked)
 preds/                          saved predictions (restricted)
 results/                        original experimental outputs and reports
-docs/                           historical experiment logs
-legacy/                         earlier pipeline, retained for reference
+docs/                           experiment log (chronological notes)
 logs/                           run logs
 tests/                          path and inference checks
 ```
 
-Results: `results/thresholds/final_v1/` (reference run), `results/controlled/controlled_v2/` (model
-selection), `results/thresholds/final_v2_*/` and `results/final/` (final numbers),
-`results/summary/` (figures and tables). Historical Run 1–4 scripts in `legacy/` rely on old datasets
-not shipped with the current pipeline; they are retained for reference rather than supported current runs.
+Which script writes which results folder:
+
+| folder | script |
+|---|---|
+| `results/thresholds/<tag>/` | `src.trainer.threshold_optimization` (via `train.py -cn evaluation`) |
+| `results/thresholds/baselines_final/` | `src.model.baselines_final` |
+| `results/final/` | `src.metrics.report_combined`, `src.metrics.select_on_validation` |
+| `results/controlled/controlled_v2/` | `src.trainer.consolidate_experiments` |
+| `results/hierarchy/` | `src.trainer.hierarchy` |
+| `results/combined/`, `preds/combined/` | `src.trainer.finetune_combined` (active-learning notebook) |
+| `results/summary/` | `src.metrics.summarize_results` |
+| `results/report_figures/` | `notebooks/HateWatch_report_figures.ipynb` |
+
+Files directly in `results/` (`*_trainlog.json`, `comparison_binary.csv`, `report_binary.md`,
+`by_group_binary.csv`) are early runs recorded in `docs/experiment_log.md`; the scripts that produced
+them relied on an earlier dataset and are no longer part of the pipeline.
 
 ## 10. Tests
 

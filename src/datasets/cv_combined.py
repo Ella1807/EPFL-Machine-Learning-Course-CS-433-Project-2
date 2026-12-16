@@ -7,8 +7,7 @@ import pandas as pd
 from sklearn.model_selection import StratifiedGroupKFold
 from src.datasets.balance_data import balance_training_set
 
-from src.utils.common import PROCESSED
-SEED = 42
+from src.utils.common import PROCESSED, SEED
 K = 5
 TRAIN_SOURCES = ('phoenix', 'lhsab', 'combined', 'combined_full')
 

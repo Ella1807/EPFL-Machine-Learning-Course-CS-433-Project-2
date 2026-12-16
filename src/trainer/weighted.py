@@ -3,7 +3,7 @@ from transformers import Trainer
 from src.loss.weighted import weighted_cross_entropy
 
 class WeightedTrainer(Trainer):
-    """Cross-entropy with class weights - hate is ~10% of the data."""
+    """Hugging Face Trainer whose loss is cross-entropy with per-class weights (see loss/weighted.py)."""
 
     def __init__(self, *a, class_weights=None, **kw):
         super().__init__(*a, **kw)

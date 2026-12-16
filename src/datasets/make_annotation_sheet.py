@@ -1,20 +1,10 @@
-"""Step 2 - build the human annotation workbooks from the review rows.
+"""Build blind and review annotation workbooks (used by select_batch for active learning).
 
-    python -m src.datasets.make_annotation_sheet
+    python -m src.datasets.make_annotation_sheet --enriched BLIND_XLSX REVIEW_XLSX
 
-Writes:
-    annotation/HateWatch_annotation_400.xlsx   all 400 review rows: the 200 test rows FIRST,
-                                               then the 200 extra rows (human training labels)
-    annotation/HateWatch_annotation_200.xlsx   the 200 test rows only - identical to the first
-                                               200 rows of the 400 sheet. Give it to a second
-                                               annotator to measure agreement (Cohen's kappa).
-    annotation/provisional_labels_5class.csv   the AI labels, kept OUT of the sheets
-
-Design choices:
-  * AI labels are HIDDEN (blind review), and the partial English translations are left out
-    because they exist almost only for hateful rows - they would hint at the answer.
-  * Within each block, rows are interleaved by AI label, so any prefix is balanced.
-    If the annotator stops after 200 rows, the whole test set is done.
+`build()` writes one formatted workbook (instructions, codebook, annotation and progress sheets)
+and `priority_order()` interleaves rows by stratum, so that any prefix of the sheet covers every
+group. AI labels are never shown in the blind sheet.
 """
 from __future__ import annotations
 
@@ -27,7 +17,7 @@ from openpyxl.formatting.rule import FormulaRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.worksheet.datavalidation import DataValidation
 
-from src.utils.common import ANNOTATION, SEED, load_dataset
+from src.utils.common import ANNOTATION, SEED
 
 CLASS_OPTIONS = ["Hate", "Offensive (not hate)", "Normal", "Unsure", "Not usable"]
 TARGET_OPTIONS = ["None", "Alawite", "Sunni", "Druze", "Kurdish", "Christian", "Shia", "Ismaili",
@@ -256,20 +246,6 @@ def build(df: pd.DataFrame, path, annotator: str, extra_info=()):
     print(f"wrote {path.relative_to(path.parents[1])}  ({len(df)} rows)")
 
 
-def main():
-    ds = load_dataset()
-    test = priority_order(ds[ds.review == "test"])
-    extra = priority_order(ds[ds.review == "extra"])
-    ordered = pd.concat([test, extra], ignore_index=True)
-    ordered.insert(0, "priority", range(1, len(ordered) + 1))
-    ANNOTATION.mkdir(exist_ok=True)
-    build(ordered, ANNOTATION / "HateWatch_annotation_400.xlsx",
-          "- 400 rows (rows 1-200 = test set, do these first)")
-    build(ordered.head(len(test)), ANNOTATION / "HateWatch_annotation_200.xlsx", "- 200 rows (test set)")
-    ordered[["priority", "sample_id", "review", "ai_5class", "ai_source"]].to_csv(
-        ANNOTATION / "provisional_labels_5class.csv", index=False)
-
-
 def main_enriched(blind_path: str, review_path: str):
     """Teammate's enriched 400 (5 searched groups, parent posts for comments).
 
@@ -299,10 +275,6 @@ def main_enriched(blind_path: str, review_path: str):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--enriched", nargs=2, metavar=("BLIND_XLSX", "REVIEW_XLSX"),
+    ap.add_argument("--enriched", nargs=2, metavar=("BLIND_XLSX", "REVIEW_XLSX"), required=True,
                     help="build the sheets from the teammate's enriched blind/review workbooks")
-    a = ap.parse_args()
-    if a.enriched:
-        main_enriched(*a.enriched)
-    else:
-        main()
+    main_enriched(*ap.parse_args().enriched)

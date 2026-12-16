@@ -6,8 +6,7 @@ import pandas as pd
 import re
 import unicodedata
 
-from src.utils.common import PROCESSED
-SEED = 42
+from src.utils.common import PROCESSED, SEED
 
 
 

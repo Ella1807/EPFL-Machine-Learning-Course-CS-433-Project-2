@@ -1,5 +1,5 @@
-"""Fine-tune on the combined pipeline, with Phoenix-only validation and test.
-Original Ella training settings retained; validation and test probabilities saved separately.
+"""Fine-tune one model on the combined folds (used by the active-learning notebook to compare batches).
+Same training settings as threshold_optimization; validation and test probabilities saved separately.
 """
 from __future__ import annotations
 

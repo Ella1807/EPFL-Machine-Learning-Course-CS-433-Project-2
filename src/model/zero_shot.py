@@ -1,76 +1,66 @@
-"""Step 4b - existing Arabic models used as-is (no training). Needs a GPU ideally (Colab).
+"""Score the evaluation messages with an existing model used as-is (no fine-tuning).
 
-    python -m src.model.zero_shot hayaa
-    python -m src.model.zero_shot levantine
+    python -m src.model.zero_shot hayaa                 # report Table IV: 336 original messages
+    python -m src.model.zero_shot hayaa --max-batch 1   # the 352-message final evaluation set
     python -m src.model.zero_shot --model some/hf-model --positive toxic,hate --name mymodel
 
-Prints the model's own label names first: CHECK THEM against the model card.
-If a model only exposes LABEL_0/LABEL_1..., the mapping below is an assumption.
-
-Scores every human-labelled message. Writes preds/<name>_binary.csv (and both 'strict' and 'broad' variants for 3-label models).
+No training is involved, so every evaluation message is scored by the same model (no folds).
+The model's label names are printed first: check them against its model card.
+Writes results/thresholds/zero_shot_<name>/predictions.csv in the threshold_optimization format
+and prints precision, recall, hate-F1 and the false-alarm rate at threshold 0.5.
 """
-from __future__ import annotations
-
 import argparse
 
 import numpy as np
-import torch
-from transformers import AutoTokenizer
+from sklearn.metrics import f1_score, precision_score, recall_score
 
-from src.model.baselines import fold_frame, save
-from src.datasets.cv import test_rows
-from src.utils.common import load_classifier, load_dataset
-
-KNOWN = {
-    # name: (hf id, {variant: positive label keywords})
-    "hayaa": ("youssefreda9/HAYAA", {"": ["toxic", "offens", "hate", "label_1"]}),
-    "levantine": ("amitca71/marbertv2-levantine-incitement-detector",
-                  {"strict": ["incit", "label_2"],                 # incitement only
-                   "broad": ["incit", "abus", "label_1", "label_2"]}),  # abusive or incitement
-}
+from src.datasets.cv_combined import load_dataset, test_rows
+from src.model.registry import ZERO_SHOT
+from src.model.score_pool import p_hate
+from src.utils.common import RESULTS
 
 
-@torch.no_grad()
-def run(hf_id: str, variants: dict, name: str, max_len: int, batch: int):
-    dev = "cuda" if torch.cuda.is_available() else "cpu"
-    tok = AutoTokenizer.from_pretrained(hf_id)
-    model = load_classifier(hf_id).to(dev).eval()
-    id2label = {int(k): str(v).lower() for k, v in model.config.id2label.items()}
-    print(f"{hf_id} labels: {id2label}   <- verify against the model card")
+def evaluation_set(max_batch):
+    """Human-labelled Phoenix evaluation rows, limited to active-learning batches <= max_batch."""
+    test = test_rows(load_dataset(), "binary")
+    if "batch" in test:
+        test = test[test.batch.fillna(0).le(max_batch)]
+    return test.reset_index(drop=True)
 
-    te = test_rows(load_dataset(), "binary")  # every human-labelled message (no training, so no folds)
-    texts = te.clean_text.fillna("").tolist()
-    probs = []
-    for i in range(0, len(texts), batch):
-        enc = tok(texts[i:i + batch], truncation=True, max_length=max_len, padding=True, return_tensors="pt").to(dev)
-        probs.append(torch.softmax(model(**enc).logits, -1).cpu().numpy())
-    probs = np.concatenate(probs)
 
-    for variant, keys in variants.items():
-        pos = [i for i, lab in id2label.items() if any(k in lab for k in keys)]
-        if not pos or len(pos) == len(id2label):
-            raise SystemExit(f"label mapping failed for {variant!r}: {id2label}; pass --positive")
-        p = probs[:, pos].sum(1)
-        is_pos_top = np.isin(probs.argmax(1), pos)
-        print(f"  {variant or 'default'}: positive labels = {[id2label[i] for i in pos]}")
-        save(f"{name}{'_' + variant if variant else ''}_binary", [fold_frame(te, is_pos_top, p, -1)], "binary")
+def run(hf_id, positive, name, max_len, batch, max_batch):
+    """Score the evaluation set with one model, save the predictions and print the metrics."""
+    test = evaluation_set(max_batch)
+    p = p_hate(hf_id, test.clean_text.fillna("").tolist(), None, max_len, batch, positive)
+    y = test.label_binary.astype(int).to_numpy().astype(bool)
+    pred = p >= 0.5
+    out = RESULTS / "thresholds" / f"zero_shot_{name}"
+    out.mkdir(parents=True, exist_ok=True)
+    test[["sample_id", "y"]].assign(fold=-1, model=name, objective="fixed", threshold=0.5,
+                                    p_hate=p, pred=pred.astype(int)).to_csv(out / "predictions.csv", index=False)
+    print(f"{name} on {len(y)} messages ({int(y.sum())} hate): "
+          f"precision {precision_score(y, pred, zero_division=0):.3f}  recall {recall_score(y, pred):.3f}  "
+          f"hate-F1 {f1_score(y, pred, zero_division=0):.3f}  false-alarm rate {np.mean(pred[~y]):.3f}")
+    print("Results:", out)
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("which", nargs="?", choices=list(KNOWN))
-    ap.add_argument("--model", help="any HF text-classification model id")
-    ap.add_argument("--positive", help="comma-separated keywords of label names that mean hate/toxic")
+    ap.add_argument("which", nargs="?", choices=list(ZERO_SHOT))
+    ap.add_argument("--model", help="any Hugging Face text-classification model id or local path")
+    ap.add_argument("--positive", help="comma-separated keywords of the label names that mean hate/toxic")
     ap.add_argument("--name")
     ap.add_argument("--max-len", type=int, default=128)
     ap.add_argument("--batch", type=int, default=32)
+    ap.add_argument("--max-batch", type=int, default=0,
+                    help="0 = the 336 original messages; 1 = also the 16 random active-learning rows")
     a = ap.parse_args()
     if a.which:
-        hf_id, variants = KNOWN[a.which]
-        if a.positive:
-            variants = {"": a.positive.lower().split(",")}
-        run(hf_id, variants, a.name or a.which, a.max_len, a.batch)
+        hf_id, variants = ZERO_SHOT[a.which]
+        positive = a.positive.lower().split(",") if a.positive else next(iter(variants.values()))
+        run(hf_id, positive, a.name or a.which, a.max_len, a.batch, a.max_batch)
     elif a.model and a.positive:
-        run(a.model, {"": a.positive.lower().split(",")}, a.name or a.model.split("/")[-1], a.max_len, a.batch)
+        run(a.model, a.positive.lower().split(","), a.name or a.model.split("/")[-1],
+            a.max_len, a.batch, a.max_batch)
     else:
         ap.error("give a known model name, or --model and --positive")

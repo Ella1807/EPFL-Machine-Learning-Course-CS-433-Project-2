@@ -1,9 +1,9 @@
-"""Active learning, step A - train ONE model on the labelled pool (with a held-out validation subset), to score the unlabelled pool.
+"""Train ONE deployment model on the labelled pool: the demo model and active-learning step A.
 
     python -m src.trainer.train_final --init marbert
     python -m src.trainer.train_final --init hayaa
 
-Not for evaluation (use finetune_combined for scores). A small group-held-out part of the
+Not for evaluation: the reported scores come from src.trainer.threshold_optimization. A small group-held-out part of the
 evaluation-eligible Phoenix rows is kept for early stopping (threshold 0.5 unless --tune-threshold).
 Writes models/final/<init>/ (model + tokenizer + meta.json with the threshold).
 """

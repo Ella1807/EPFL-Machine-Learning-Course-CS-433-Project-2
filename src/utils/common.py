@@ -13,10 +13,7 @@ PREDS = ROOT / "preds"
 RESULTS = ROOT / "results"
 ANNOTATION = ROOT / "annotation"
 
-DATASET_CSV = PROCESSED / "dataset.csv"
-GOLD_CSV = PROCESSED / "gold.csv"
-
-SEED = 42
+SEED = 42  # the single project-wide seed for splits and sampling
 
 # Re-export these helpers for experiment scripts.
 from src.transforms.text import clean_text, dedupe_key
@@ -32,26 +29,12 @@ SCHEMES = {
 
 
 # Every label, AI or human, is first expressed in the 5 review categories, then mapped to a scheme.
-# "not_hate" only exists for old AI rows that said "not hate" without saying offensive vs normal.
+# "not_hate" is used for AI rows that said "not hate" without saying offensive vs normal.
 FIVE = ["hate", "offensive", "normal", "unsure", "not usable"]
 _FIVE_TO = {
     "binary": {"hate": 1, "offensive": 0, "normal": 0, "not_hate": 0},
     "3class": {"hate": 2, "offensive": 1, "normal": 0},
 }
-
-
-def old_ai_to_five(row: pd.Series) -> str:
-    """Map the first workbook's AI columns (speech_class / hate_speech) to the 5 categories."""
-    sc = str(row.get("speech_class")).strip()
-    hs = str(row.get("hate_speech")).strip()
-    m = {"Hate speech": "hate", "Offensive": "offensive", "Non-offensive": "normal", "Unclear": "unsure"}
-    if sc in m:
-        return m[sc]
-    if hs in ("0", "0.0"):
-        return "not_hate"
-    if hs in ("1", "1.0"):
-        return "hate"
-    return "unsure"
 
 
 def five_to(label, scheme: str):
@@ -70,16 +53,12 @@ HUMAN_CLASS = {
 
 
 def human_label(value, scheme: str):
+    """Annotation-sheet class (e.g. "Offensive (not hate)") -> label in `scheme`; NaN if unusable."""
     return five_to(HUMAN_CLASS.get(str(value).strip().lower()), scheme)
 
 
-def load_dataset() -> pd.DataFrame:
-    if not DATASET_CSV.exists():
-        raise SystemExit(f"{DATASET_CSV} missing - run `python -m legacy.prepare_data <xlsx>` first")
-    return pd.read_csv(DATASET_CSV, dtype={"sample_id": str})
-
-
 def model_input(df: pd.DataFrame, use_context: bool) -> tuple[list[str], list[str] | None]:
+    """Cleaned message texts, plus cleaned parent posts when `use_context` is true."""
     text = df["clean_text"].fillna("").tolist()
     if not use_context:
         return text, None
