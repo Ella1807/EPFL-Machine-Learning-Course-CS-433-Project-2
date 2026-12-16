@@ -95,7 +95,7 @@ If using an existing GPU-specific PyTorch environment (especially Intel XPU), ch
 
 ### Step 1 — Download the trained model
 
-Download **models.zip** from the authorised team drive (not GitHub). Extract it **directly into the
+Download **[models.zip](https://drive.google.com/file/d/1hdvcFzKwRRKTgEBoe3f-QfvEhxn1x7lD/view?usp=sharing)** (≈ 600 MB, Google Drive; not on GitHub). Extract it **directly into the
 repository root**. The archive is expected to create the following directory:
 
 ```text
